@@ -116,6 +116,42 @@ struct aln_header_reader {
     bool chunk_last;
 };
 
+enum aln_type : uint8_t {
+    ALN_T_I64 = 1,
+    ALN_T_F64,
+    ALN_T_BOOL,
+    ALN_T_UTF8,
+    ALN_T_BINARY,
+    ALN_T_DATE32,
+    ALN_T_DEC128,
+    ALN_T_TS_US
+};
+
+struct aln_column {
+    const char *name;
+    enum aln_type type;
+    const uint8_t *validity;
+    const void *values;
+    const int32_t *offsets;
+    const uint8_t *bytes;
+    int32_t scale;
+    const char *timezone;
+};
+
+struct aln_table {
+    int64_t rows;
+    int64_t ncols;
+    const struct aln_column *cols;
+};
+
+struct aln_fixture {
+    struct aln_table table;
+    struct aln_column cols[8];
+    void *blocks[24];
+    size_t nblocks;
+    int64_t rows;
+};
+
 ALN_NODISCARD const char *aln_status_text(enum aln_status status);
 ALN_NODISCARD uint32_t aln_crc32(const unsigned char *data, size_t len);
 ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, char *out,
@@ -142,6 +178,14 @@ ALN_NODISCARD enum aln_status aln_frame_write(struct aln_buf *out, enum aln_lane
                                               size_t payload_len, const char *schema_b64);
 ALN_NODISCARD enum aln_status aln_frame_read(const uint8_t *wire, size_t len,
                                              struct aln_frame *out, size_t *header_offset);
+ALN_NODISCARD uint32_t aln_column_digest(const struct aln_column *column, int64_t rows);
+ALN_NODISCARD enum aln_status aln_fixture_build(int64_t rows, struct aln_fixture *out);
+void aln_fixture_free(struct aln_fixture *fixture);
+ALN_NODISCARD int32_t aln_days_from_civil(int year, unsigned month, unsigned day);
+ALN_NODISCARD int64_t aln_micros_from_civil(int year, unsigned month, unsigned day,
+                                            unsigned hour, unsigned minute, unsigned second);
+ALN_NODISCARD uint16_t aln_month_start(unsigned leap, unsigned month);
+ALN_NODISCARD unsigned aln_days_in_month(int year, unsigned month);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);

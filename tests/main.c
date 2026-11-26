@@ -53,6 +53,10 @@ void test_header_read_rejects(void);
 void test_frame_golden_byte_identical(void);
 void test_frame_read_parts(void);
 void test_frame_read_rejects_trailing_and_short(void);
+void test_fixture_digests_3(void);
+void test_fixture_digests_500(void);
+void test_date_helpers(void);
+void test_month_table(void);
 
 struct test_case {
     const char *name;
@@ -92,6 +96,10 @@ static const struct test_case kCases[] = {
     {"frame golden byte identical", test_frame_golden_byte_identical},
     {"frame read parts", test_frame_read_parts},
     {"frame read rejects trailing and short", test_frame_read_rejects_trailing_and_short},
+    {"fixture digests 3", test_fixture_digests_3},
+    {"fixture digests 500", test_fixture_digests_500},
+    {"date helpers", test_date_helpers},
+    {"month table", test_month_table},
 };
 
 int main(void) {

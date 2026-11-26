@@ -1,0 +1,8 @@
+id	80a5e4e2
+name	3026e0fa
+score	8e747e25
+ok	7e737964
+day	e0a55629
+amount	c3097c0b
+ts	315a14f5
+blob	68e1a064

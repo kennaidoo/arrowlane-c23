@@ -1,0 +1,8 @@
+id	495c276e
+name	3ac618b2
+score	0a0dfe4e
+ok	915e3d04
+day	17fc6a2b
+amount	0b9d0da9
+ts	7f6a0ffb
+blob	1b194222
