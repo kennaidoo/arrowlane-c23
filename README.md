@@ -1,0 +1,65 @@
+# arrowlane-c23
+
+A standalone ISO C23 implementation of the Arrowlane wire format, version 1,
+for Linux. The library is the whole runtime: there is no C++ or Python in the
+shipped path.
+
+## Scope
+
+- Four lanes: `json`, `ipc`, `ipc-zstd` and `shm` (POSIX shared memory).
+- Eight column types: `int64`, `float64`, `bool`, `utf8`, `binary`, `date32`,
+  `decimal128` and `timestamp[us, UTC]`.
+- Linux only.
+- Format version 1.
+
+## Non-goals
+
+- Windows and macOS.
+- A C++ or Python runtime dependency.
+- Arrow types outside the eight above.
+- Chunked shared memory. `aln_chunks_pack` returns `ALN_ERR_UNSUPPORTED` for
+  the `shm` lane.
+- A cost model that travels with the data. The selector uses the compiled
+  model; the measurements are host specific.
+
+## Build and test
+
+```bash
+make
+make test
+make gate
+```
+
+`make test` runs the unit, property and deterministic fuzz tests. `make gate`
+runs the full proof: clean build, unit tests, ASan and UBSan, deterministic
+fuzz, the wire, schema, IPC body and selector interop checks, the CLI test and
+the shared memory round trip.
+
+## Measured facts
+
+| Fact | Value |
+|---|---|
+| Golden 3 row frame | 1,372 bytes |
+| Golden JSON payload | 606 bytes |
+| Golden payload CRC32 | `0xCA8AB4F0` |
+| Selector parity cases | 388 |
+| `make test` checks | 40,168 |
+| Golden payload SHA-256 | `4d0de5db74e8693d12fa14a7ed38f78cc6440232f94adb847c55143d254cc1b8` |
+
+The IPC schema message is schema-equal to pyarrow, not byte-identical. The C
+builder emits 496 bytes; the pyarrow golden is 480 bytes. `check_schema.py`
+compares the decoded schema, and pyarrow reads the C message. The difference is
+the flatbuffer layout, not the schema fields.
+
+## Layout
+
+- `include/aln.h`: the public header.
+- `src/`: the library.
+- `tests/`: the test runner, property tests and fuzz regression.
+- `interop/`: pyarrow and reference checks.
+- `tools/`: the CBMC harness.
+- `docs/`: format, performance, optimisation and formal notes.
+
+## Licence
+
+See `NOTICE`. The reused MIT files carry the full MIT licence text there.

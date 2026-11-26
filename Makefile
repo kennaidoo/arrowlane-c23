@@ -16,7 +16,7 @@ TEST_SRC := tests/main.c tests/support.c $(wildcard tests/test_*.c)
 LIB_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(LIB_SRC))
 TEST_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(TEST_SRC))
 
-.PHONY: all test asan-test fuzz fuzz-deterministic clean
+.PHONY: all test asan-test fuzz fuzz-deterministic gate clean
 
 all: $(BUILD)/aln
 
@@ -42,6 +42,9 @@ fuzz:
 
 fuzz-deterministic: $(BUILD)/aln
 	./$(BUILD)/aln fuzz --iterations 20000
+
+gate: all
+	bash scripts/gate.sh
 
 asan-test: OPT := -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
 asan-test: LDFLAGS += -fsanitize=address,undefined

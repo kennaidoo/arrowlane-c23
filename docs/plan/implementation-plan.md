@@ -5262,6 +5262,9 @@ git commit -m "test: deterministic and libFuzzer coverage for the frame decoder"
 - Create: `docs/performance.md`
 - Create: `README.md`
 - Create: `NOTICE`
+- Modify: `src/aln_cli.c` (the `shm-roundtrip` verb, which Task 25 omitted)
+- Modify: `interop/check_ipc_body.py` (the `--exe` interface)
+- Modify: `Makefile` (the `gate` target)
 
 **Step 1: Write `scripts/gate.sh`**
 
@@ -5273,8 +5276,10 @@ cd "$(dirname "$0")/.."
 make clean
 make
 make test
-make asan-test
 make fuzz-deterministic
+make asan-test
+make clean
+make
 
 ARROWLANE_SRC=~/projects/personal-projects/arrowlane/src
 export ARROWLANE_SRC

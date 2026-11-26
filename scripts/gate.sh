@@ -2,8 +2,24 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+make clean
+make
 make test
+make fuzz-deterministic
+make asan-test
+make clean
+make
+
+ARROWLANE_SRC=~/projects/personal-projects/arrowlane/src
+export ARROWLANE_SRC
+PY="uv run --project ~/projects/personal-projects/arrowlane python"
+
+$PY interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd
+$PY interop/check_schema.py --exe build/aln
+$PY interop/check_ipc_body.py --exe build/aln
+$PY interop/check_select.py --exe build/aln
 bash tests/test_cli.sh
+./build/aln shm-roundtrip --rows 500
 
 formal=not-run
 CBMC_IMAGE=ghcr.io/diffblue/cbmc:6.11.0

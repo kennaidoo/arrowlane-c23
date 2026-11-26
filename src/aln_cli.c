@@ -58,6 +58,7 @@ static int usage(void) {
             "       aln payload-frame --lane L --rows N --out FILE\n"
             "       aln bench --rows N --repeats N [--json]\n"
             "       aln fuzz [--iterations N]\n"
+            "       aln shm-roundtrip [--rows N]\n"
             "       aln debug-schema fixture|read FILE\n"
             "       aln describe\n");
     return 2;
@@ -784,6 +785,57 @@ static int fuzz_command(int argc, char **argv) {
     return 0;
 }
 
+static int shm_roundtrip_command(int argc, char **argv) {
+    long rows = 500;
+    for (int index = 0; index < argc; ++index) {
+        if (strcmp(argv[index], "--rows") == 0) {
+            if (++index >= argc) {
+                return usage();
+            }
+            rows = strtol(argv[index], nullptr, 10);
+        } else {
+            return usage();
+        }
+    }
+    if (rows < 0 || rows > 10'000'000) {
+        return usage();
+    }
+    struct aln_fixture fixture = {0};
+    enum aln_status status = aln_fixture_build(rows, &fixture);
+    struct aln_schema schema = {0};
+    if (status == ALN_OK) {
+        status = aln_schema_build_fixture(&schema);
+    }
+    struct aln_buf payload = {0};
+    if (status == ALN_OK) {
+        status = aln_ipc_encode(&fixture.table, &schema, &payload);
+    }
+    struct aln_shm_descriptor descriptor = {0};
+    const char *token = "0123456789abcdef0123456789abcdef";
+    if (status == ALN_OK) {
+        status = aln_shm_write(payload.data, payload.len, token, &descriptor);
+    }
+    struct aln_buf back = {0};
+    if (status == ALN_OK) {
+        status = aln_shm_read(&descriptor, token, &back);
+    }
+    if (status == ALN_OK && payload.len != 0u &&
+        (back.len != payload.len || memcmp(back.data, payload.data, payload.len) != 0)) {
+        status = ALN_ERR_CHECKSUM;
+    }
+    if (status != ALN_OK) {
+        aln_shm_discard(&descriptor);
+        fprintf(stderr, "error: %s\n", aln_status_text(status));
+    } else {
+        printf("RESULT: PASS shm rows=%ld\n", rows);
+    }
+    aln_buf_free(&back);
+    aln_buf_free(&payload);
+    aln_schema_free(&schema);
+    aln_fixture_free(&fixture);
+    return status == ALN_OK ? 0 : 1;
+}
+
 static int describe_command(void) {
     printf("{\"name\":\"arrowlane-c23\",\"version\":\"0.1.0\",\"lanes\":[\"json\",\"ipc\","
            "\"ipc-zstd\",\"shm\"],\"features\":[\"select\",\"pack\",\"unpack\",\"payload\","
@@ -819,6 +871,9 @@ int main(int argc, char **argv) {
     }
     if (strcmp(argv[1], "fuzz") == 0) {
         return fuzz_command(argc - 2, argv + 2);
+    }
+    if (strcmp(argv[1], "shm-roundtrip") == 0) {
+        return shm_roundtrip_command(argc - 2, argv + 2);
     }
     if (strcmp(argv[1], "debug-schema") == 0) {
         return debug_schema_command(argc - 2, argv + 2);

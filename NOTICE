@@ -15,6 +15,11 @@ You may obtain a copy of the License at
 
 arrowlane-c-for-asm (MIT License)
 ---------------------------------
+The following source files are reused from the arrowlane-c-for-asm project:
+  src/aln_crc32.c
+  src/aln_base64.c
+  src/aln_format.c
+
 The following fixture files are copied from the arrowlane-c-for-asm project:
   tests/fixtures/golden3.frame
   tests/fixtures/golden3.payload

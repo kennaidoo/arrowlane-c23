@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import argparse
 import struct
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,7 +63,20 @@ def vector(b, pos, slot):
 
 
 def main() -> int:
-    raw = Path(sys.argv[1]).read_bytes()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--exe", required=True, type=Path)
+    parser.add_argument("--rows", type=int, default=3)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        frame_path = Path(tmp) / "ipc.aln"
+        subprocess.run(
+            [str(args.exe), "pack", "--lane", "ipc", "--rows", str(args.rows),
+             "--out", str(frame_path)],
+            check=True,
+        )
+        raw = subprocess.run(
+            [str(args.exe), "payload", str(frame_path)], capture_output=True, check=True
+        ).stdout
     at = 0
     batch = None
     body = b""
@@ -89,7 +105,7 @@ def main() -> int:
 
     buffers_pos, count = vector(meta, batch, 2)
     expected = []
-    table3 = fixture_table(3)
+    table3 = fixture_table(args.rows)
     for index in range(table3.num_columns):
         array = table3.column(index).combine_chunks()
         for buf in array.buffers():
