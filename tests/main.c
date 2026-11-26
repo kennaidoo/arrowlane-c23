@@ -57,6 +57,9 @@ void test_fixture_digests_3(void);
 void test_fixture_digests_500(void);
 void test_date_helpers(void);
 void test_month_table(void);
+void test_json_lane_golden_3_rows(void);
+void test_json_lane_line_count(void);
+void test_pow10_table(void);
 
 struct test_case {
     const char *name;
@@ -100,6 +103,9 @@ static const struct test_case kCases[] = {
     {"fixture digests 500", test_fixture_digests_500},
     {"date helpers", test_date_helpers},
     {"month table", test_month_table},
+    {"json lane golden 3 rows", test_json_lane_golden_3_rows},
+    {"json lane line count", test_json_lane_line_count},
+    {"pow10 table", test_pow10_table},
 };
 
 int main(void) {

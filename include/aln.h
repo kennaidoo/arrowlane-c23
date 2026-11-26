@@ -186,6 +186,9 @@ ALN_NODISCARD int64_t aln_micros_from_civil(int year, unsigned month, unsigned d
                                             unsigned hour, unsigned minute, unsigned second);
 ALN_NODISCARD uint16_t aln_month_start(unsigned leap, unsigned month);
 ALN_NODISCARD unsigned aln_days_in_month(int year, unsigned month);
+ALN_NODISCARD enum aln_status aln_json_encode(const struct aln_table *table,
+                                              struct aln_buf *out);
+ALN_NODISCARD uint64_t aln_pow10(unsigned power);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);
