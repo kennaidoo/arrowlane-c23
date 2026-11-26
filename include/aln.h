@@ -258,12 +258,50 @@ struct aln_shm_descriptor {
     char token[64];
 };
 
+enum aln_topology : uint8_t {
+    ALN_TOPO_SAME_HOST,
+    ALN_TOPO_SAME_NETWORK,
+    ALN_TOPO_WIDE_AREA
+};
+
+enum aln_policy : uint8_t {
+    ALN_POLICY_LATENCY,
+    ALN_POLICY_THROUGHPUT,
+    ALN_POLICY_CPU
+};
+
+struct aln_score {
+    const char *name;
+    double value;
+};
+
+struct aln_reject {
+    const char *name;
+    const char *why;
+};
+
+struct aln_decision {
+    enum aln_lane lane;
+    const char *reason;
+    double predicted_ms;
+    uint64_t predicted_bytes;
+    struct aln_score scores[4];
+    size_t score_count;
+    struct aln_reject rejected[4];
+    size_t reject_count;
+};
+
 ALN_NODISCARD enum aln_status aln_shm_write(const uint8_t *data, size_t len, const char *token,
                                             struct aln_shm_descriptor *out);
 ALN_NODISCARD enum aln_status aln_shm_read(const struct aln_shm_descriptor *descriptor,
                                            const char *token, struct aln_buf *out);
 void aln_shm_discard(const struct aln_shm_descriptor *descriptor);
 ALN_NODISCARD size_t aln_shm_sweep(double ttl_seconds);
+ALN_NODISCARD enum aln_status aln_select(uint64_t rows, uint64_t arrow_bytes,
+                                         enum aln_topology topology, enum aln_policy policy,
+                                         const char *const *allowed, bool shm_ready,
+                                         struct aln_decision *out);
+ALN_NODISCARD uint32_t aln_costmodel_sha256_prefix(void);
 ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
                                    struct aln_fb_table *out);
 ALN_NODISCARD bool aln_fb_root(const struct aln_fb *fb, struct aln_fb_table *out);

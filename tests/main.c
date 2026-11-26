@@ -76,6 +76,8 @@ void test_shm_round_trip(void);
 void test_shm_rejects(void);
 void test_shm_sweep(void);
 void test_shm_two_process(void);
+void test_select_known_cases(void);
+void test_cost_model_digest(void);
 
 struct test_case {
     const char *name;
@@ -138,6 +140,8 @@ static const struct test_case kCases[] = {
     {"shm rejects", test_shm_rejects},
     {"shm sweep", test_shm_sweep},
     {"shm two process", test_shm_two_process},
+    {"select known cases", test_select_known_cases},
+    {"cost model digest", test_cost_model_digest},
 };
 
 int main(void) {
