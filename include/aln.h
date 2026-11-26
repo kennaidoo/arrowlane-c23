@@ -102,6 +102,20 @@ struct aln_json {
     unsigned depth;
 };
 
+struct aln_header_reader {
+    char media_type[64];
+    char producer[64];
+    char codec[16];
+    char segment[64];
+    const char *schema;
+    size_t schema_len;
+    uint64_t ncols;
+    bool has_chunk;
+    char chunk_id[33];
+    uint64_t chunk_index;
+    bool chunk_last;
+};
+
 ALN_NODISCARD const char *aln_status_text(enum aln_status status);
 ALN_NODISCARD uint32_t aln_crc32(const unsigned char *data, size_t len);
 ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, char *out,
@@ -120,6 +134,8 @@ ALN_NODISCARD enum aln_status aln_json_next(struct aln_json *it, enum aln_json_k
 ALN_NODISCARD enum aln_status aln_json_skip(struct aln_json *it, unsigned max_depth);
 ALN_NODISCARD enum aln_status aln_json_unescape(const char *raw, size_t len, char *out,
                                                 size_t cap, size_t *out_len);
+ALN_NODISCARD enum aln_status aln_header_read(const char *header, size_t len,
+                                              struct aln_header_reader *out);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);

@@ -47,6 +47,9 @@ void test_header_zstd_and_segment_order(void);
 void test_header_rejects_oversize(void);
 void test_json_tokens(void);
 void test_json_unescape(void);
+void test_header_read_golden(void);
+void test_header_read_chunk_and_unknown_keys(void);
+void test_header_read_rejects(void);
 
 struct test_case {
     const char *name;
@@ -80,6 +83,9 @@ static const struct test_case kCases[] = {
     {"header rejects oversize", test_header_rejects_oversize},
     {"json tokens", test_json_tokens},
     {"json unescape", test_json_unescape},
+    {"header read golden", test_header_read_golden},
+    {"header read chunk and unknown keys", test_header_read_chunk_and_unknown_keys},
+    {"header read rejects", test_header_read_rejects},
 };
 
 int main(void) {
