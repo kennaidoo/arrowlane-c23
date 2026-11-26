@@ -5036,6 +5036,8 @@ git commit -m "test: bounded model check of prefix and tokenizer parsers"
 **Files:**
 - Create: `docs/optimisation.md`
 - Create: `scripts/ratio.py`
+- Modify: `src/aln_cli.c` (the `bench` verb, which Task 25 omitted)
+- Modify: `tests/test_cli.sh` (bench shape assertion)
 - Modify: `src/aln_json_lane.c`, `src/aln_jsontext.c`, `src/aln_base64.c`,
   `src/aln_ipc_write.c`, `src/aln_header.c`, one candidate at a time
 
@@ -5058,6 +5060,10 @@ values. Paste it into `docs/optimisation.md` with the host and the date.
 | C3 numeric fast path | Integers under 1e15 format without `snprintf` | `src/aln_json_lane.c` |
 | C4 IPC arena | One allocation per stream replaces one per buffer | `src/aln_ipc_write.c` |
 | C5 field append | Append into `aln_buf` directly instead of a 64 KiB stack scratch per header | `src/aln_header.c` |
+
+Correction: C2 already processes three bytes per iteration, and C5 writes into
+the caller's buffer, so neither has a candidate. The measured hot path is
+`aln_format_double`, which this list omits; a future round must target it.
 
 For each candidate:
 

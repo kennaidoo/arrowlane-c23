@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define CLI_VERSION "arrowlane-c23 0.1.0"
 
@@ -55,6 +56,7 @@ static int usage(void) {
             "       aln unpack FILE [--json]\n"
             "       aln payload FILE\n"
             "       aln payload-frame --lane L --rows N --out FILE\n"
+            "       aln bench --rows N --repeats N [--json]\n"
             "       aln debug-schema fixture|read FILE\n"
             "       aln describe\n");
     return 2;
@@ -546,6 +548,167 @@ static int payload_frame_command(int argc, char **argv) {
     return status == ALN_OK ? 0 : 1;
 }
 
+static enum aln_status decode_frame(const uint8_t *wire, size_t len, enum aln_lane lane) {
+    struct aln_frame frame;
+    size_t header_offset = 0;
+    enum aln_status status = aln_frame_read(wire, len, &frame, &header_offset);
+    struct aln_header_reader header = {0};
+    if (status == ALN_OK) {
+        status = aln_header_read((const char *)wire + header_offset, frame.header_len, &header);
+    }
+    unsigned char schema_bytes[4096];
+    size_t schema_len = 0;
+    if (status == ALN_OK) {
+        if (header.schema == nullptr || header.schema_len == 0u) {
+            status = ALN_ERR_BAD_HEADER;
+        } else {
+            schema_len = aln_base64_decode(header.schema, header.schema_len, schema_bytes,
+                                           sizeof schema_bytes);
+            if (schema_len == 0u) {
+                status = ALN_ERR_BAD_HEADER;
+            }
+        }
+    }
+    struct aln_schema schema = {0};
+    if (status == ALN_OK) {
+        status = aln_schema_decode(schema_bytes, schema_len, &schema);
+    }
+    struct aln_owned_table owned = {0};
+    struct aln_schema ipc_schema = {0};
+    struct aln_buf raw = {0};
+    if (status == ALN_OK) {
+        switch (lane) {
+            case ALN_LANE_JSON:
+                status = aln_json_decode(&schema, frame.payload, (size_t)frame.payload_len,
+                                         &owned);
+                break;
+            case ALN_LANE_IPC:
+                status = aln_ipc_decode(frame.payload, (size_t)frame.payload_len, &ipc_schema,
+                                        &owned);
+                break;
+            case ALN_LANE_IPC_ZSTD:
+                status = aln_zstd_decode(frame.payload, (size_t)frame.payload_len,
+                                         (size_t)frame.uncompressed_len, &raw);
+                if (status == ALN_OK) {
+                    status = aln_ipc_decode(raw.data, raw.len, &ipc_schema, &owned);
+                }
+                break;
+            default:
+                status = ALN_ERR_UNSUPPORTED;
+                break;
+        }
+    }
+    aln_owned_table_free(&owned);
+    aln_schema_free(&ipc_schema);
+    aln_buf_free(&raw);
+    aln_schema_free(&schema);
+    return status;
+}
+
+static int bench_command(int argc, char **argv) {
+    long rows = 200'000;
+    long repeats = 5;
+    bool as_json = false;
+    for (int index = 0; index < argc; ++index) {
+        if (strcmp(argv[index], "--rows") == 0) {
+            if (++index >= argc) {
+                return usage();
+            }
+            rows = strtol(argv[index], nullptr, 10);
+        } else if (strcmp(argv[index], "--repeats") == 0) {
+            if (++index >= argc) {
+                return usage();
+            }
+            repeats = strtol(argv[index], nullptr, 10);
+        } else if (strcmp(argv[index], "--json") == 0) {
+            as_json = true;
+        } else {
+            return usage();
+        }
+    }
+    if (rows < 0 || rows > 10'000'000 || repeats < 1 || repeats > 100) {
+        return usage();
+    }
+    struct aln_fixture fixture = {0};
+    enum aln_status status = aln_fixture_build(rows, &fixture);
+    if (status != ALN_OK) {
+        fprintf(stderr, "error: %s\n", aln_status_text(status));
+        return 1;
+    }
+    static const enum aln_lane lanes[3] = {ALN_LANE_JSON, ALN_LANE_IPC,
+                                           ALN_LANE_IPC_ZSTD};
+    double encode[3][100] = {{0}};
+    double decode[3][100] = {{0}};
+    size_t wire_bytes[3] = {0};
+    for (size_t lane_index = 0; lane_index < 3 && status == ALN_OK; ++lane_index) {
+        struct aln_buf warm = {0};
+        status = aln_pack(&fixture.table, lanes[lane_index], 3, &warm);
+        if (status == ALN_OK) {
+            status = decode_frame(warm.data, warm.len, lanes[lane_index]);
+        }
+        aln_buf_free(&warm);
+        for (long repeat = 0; repeat < repeats && status == ALN_OK; ++repeat) {
+            struct aln_buf frame = {0};
+            struct timespec start;
+            struct timespec end;
+            clock_gettime(CLOCK_MONOTONIC, &start);
+            status = aln_pack(&fixture.table, lanes[lane_index], 3, &frame);
+            clock_gettime(CLOCK_MONOTONIC, &end);
+            if (status == ALN_OK) {
+                encode[lane_index][repeat] =
+                    (double)(end.tv_sec - start.tv_sec) * 1000.0 +
+                    (double)(end.tv_nsec - start.tv_nsec) / 1e6;
+                wire_bytes[lane_index] = frame.len;
+                clock_gettime(CLOCK_MONOTONIC, &start);
+                status = decode_frame(frame.data, frame.len, lanes[lane_index]);
+                clock_gettime(CLOCK_MONOTONIC, &end);
+                if (status == ALN_OK) {
+                    decode[lane_index][repeat] =
+                        (double)(end.tv_sec - start.tv_sec) * 1000.0 +
+                        (double)(end.tv_nsec - start.tv_nsec) / 1e6;
+                }
+            }
+            aln_buf_free(&frame);
+        }
+    }
+    if (status == ALN_OK) {
+        if (as_json) {
+            printf("{\"rows\":%ld,\"repeats\":%ld,\"lanes\":{", rows, repeats);
+            for (size_t lane_index = 0; lane_index < 3; ++lane_index) {
+                if (lane_index != 0) {
+                    putchar(',');
+                }
+                printf("\"%s\":{\"encode_ms\":[", lane_name(lanes[lane_index]));
+                for (long repeat = 0; repeat < repeats; ++repeat) {
+                    if (repeat != 0) {
+                        putchar(',');
+                    }
+                    printf("%.6f", encode[lane_index][repeat]);
+                }
+                printf("],\"decode_ms\":[");
+                for (long repeat = 0; repeat < repeats; ++repeat) {
+                    if (repeat != 0) {
+                        putchar(',');
+                    }
+                    printf("%.6f", decode[lane_index][repeat]);
+                }
+                printf("],\"wire_bytes\":%zu}", wire_bytes[lane_index]);
+            }
+            printf("}}\n");
+        } else {
+            for (size_t lane_index = 0; lane_index < 3; ++lane_index) {
+                printf("%-9s encode_ms=%.3f decode_ms=%.3f wire_bytes=%zu\n",
+                       lane_name(lanes[lane_index]), encode[lane_index][0],
+                       decode[lane_index][0], wire_bytes[lane_index]);
+            }
+        }
+    } else {
+        fprintf(stderr, "error: %s\n", aln_status_text(status));
+    }
+    aln_fixture_free(&fixture);
+    return status == ALN_OK ? 0 : 1;
+}
+
 static int describe_command(void) {
     printf("{\"name\":\"arrowlane-c23\",\"version\":\"0.1.0\",\"lanes\":[\"json\",\"ipc\","
            "\"ipc-zstd\",\"shm\"],\"features\":[\"select\",\"pack\",\"unpack\",\"payload\","
@@ -575,6 +738,9 @@ int main(int argc, char **argv) {
     }
     if (strcmp(argv[1], "payload-frame") == 0) {
         return payload_frame_command(argc - 2, argv + 2);
+    }
+    if (strcmp(argv[1], "bench") == 0) {
+        return bench_command(argc - 2, argv + 2);
     }
     if (strcmp(argv[1], "debug-schema") == 0) {
         return debug_schema_command(argc - 2, argv + 2);

@@ -11,6 +11,8 @@ cd "$(dirname "$0")/.."
 ./build/aln unpack /tmp/cli3.aln --json \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["rows"]==3 and d["columns"]==8; assert len(d["schema"])==8'
 ./build/aln payload /tmp/cli3.aln | sha256sum | grep -q '^4d0de5db74e8693d12fa14a7ed38f78cc6440232f94adb847c55143d254cc1b8'
+./build/aln bench --rows 1000 --repeats 1 --json \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["repeats"]==1; assert set(d["lanes"])=={"json","ipc","ipc-zstd"}; assert len(d["lanes"]["json"]["encode_ms"])==1'
 # The C schema builder emits a 496 byte schema-equal message; the pyarrow
 # golden is 480 bytes. See the ledger note for Task 25.
 ./build/aln debug-schema fixture | wc -c | grep -q '^496$'
