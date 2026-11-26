@@ -41,6 +41,10 @@ void test_status_text(void);
 void test_prefix_golden(void);
 void test_prefix_read_ok(void);
 void test_prefix_read_rejects(void);
+void test_header_golden(void);
+void test_header_chunk_is_first(void);
+void test_header_zstd_and_segment_order(void);
+void test_header_rejects_oversize(void);
 
 struct test_case {
     const char *name;
@@ -68,6 +72,10 @@ static const struct test_case kCases[] = {
     {"prefix golden", test_prefix_golden},
     {"prefix read ok", test_prefix_read_ok},
     {"prefix read rejects", test_prefix_read_rejects},
+    {"header golden", test_header_golden},
+    {"header chunk is first", test_header_chunk_is_first},
+    {"header zstd and segment order", test_header_zstd_and_segment_order},
+    {"header rejects oversize", test_header_rejects_oversize},
 };
 
 int main(void) {

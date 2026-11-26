@@ -69,6 +69,20 @@ struct aln_frame {
     const uint8_t *payload;
 };
 
+struct aln_header {
+    const char *media_type;
+    uint64_t ncols;
+    const char *producer;
+    const char *schema_b64;
+    const char *codec;
+    int zstd_level;
+    const char *segment;
+    bool has_chunk;
+    const char *chunk_id;
+    uint64_t chunk_index;
+    bool chunk_last;
+};
+
 ALN_NODISCARD const char *aln_status_text(enum aln_status status);
 ALN_NODISCARD uint32_t aln_crc32(const unsigned char *data, size_t len);
 ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, char *out,
@@ -81,6 +95,7 @@ ALN_NODISCARD size_t aln_json_string(char *out, size_t cap, const char *text, si
 void aln_prefix_write(uint8_t *out, const struct aln_frame *frame);
 ALN_NODISCARD enum aln_status aln_prefix_read(const uint8_t *wire, size_t len,
                                               struct aln_frame *out, size_t *header_offset);
+ALN_NODISCARD size_t aln_header_write(char *out, size_t cap, const struct aln_header *header);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);
