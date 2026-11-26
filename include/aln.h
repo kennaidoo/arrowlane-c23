@@ -79,6 +79,8 @@ ALN_NODISCARD size_t aln_format_double(char *out, size_t cap, double value);
 ALN_NODISCARD locale_t aln_c_locale(void);
 ALN_NODISCARD size_t aln_json_string(char *out, size_t cap, const char *text, size_t len);
 void aln_prefix_write(uint8_t *out, const struct aln_frame *frame);
+ALN_NODISCARD enum aln_status aln_prefix_read(const uint8_t *wire, size_t len,
+                                              struct aln_frame *out, size_t *header_offset);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);

@@ -39,6 +39,8 @@ void test_buf_append_and_grow(void);
 void test_buf_rejects_overflow(void);
 void test_status_text(void);
 void test_prefix_golden(void);
+void test_prefix_read_ok(void);
+void test_prefix_read_rejects(void);
 
 struct test_case {
     const char *name;
@@ -64,6 +66,8 @@ static const struct test_case kCases[] = {
     {"buffer rejects overflow", test_buf_rejects_overflow},
     {"status text", test_status_text},
     {"prefix golden", test_prefix_golden},
+    {"prefix read ok", test_prefix_read_ok},
+    {"prefix read rejects", test_prefix_read_rejects},
 };
 
 int main(void) {
