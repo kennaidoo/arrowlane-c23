@@ -1,0 +1,66 @@
+#ifndef ALN_H
+#define ALN_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define ALN_NODISCARD [[nodiscard]]
+
+static constexpr size_t ALN_PREFIX_BYTES = 38u;
+static constexpr size_t ALN_MAX_HEADER_BYTES = 65'535u;
+static constexpr size_t ALN_MAX_PAYLOAD_BYTES = 536'870'912u;
+static constexpr size_t ALN_MAX_UNCOMPRESSED_BYTES = 1'073'741'824u;
+static constexpr size_t ALN_MAX_SEGMENT_BYTES = 536'870'912u;
+static constexpr uint32_t ALN_MAX_CHUNKS = 1'000'000u;
+static constexpr uint32_t ALN_FORMAT_VERSION = 1u;
+static constexpr uint32_t ALN_CRC32_POLYNOMIAL = 0xEDB8'8320u;
+
+#define ALN_PRODUCER "arrowlane/0.4.0"
+
+static_assert(ALN_PREFIX_BYTES == 38u, "the wire prefix is 38 bytes");
+static_assert(sizeof(uint64_t) == 8u, "the wire format assumes 8 byte integers");
+static_assert(__STDC_VERSION__ == 202311L, "build as ISO C23 with -std=c23");
+
+enum aln_status : uint8_t {
+    ALN_OK = 0,
+    ALN_ERR_INVALID,
+    ALN_ERR_NOMEM,
+    ALN_ERR_BUFFER_SMALL,
+    ALN_ERR_BAD_MAGIC,
+    ALN_ERR_BAD_VERSION,
+    ALN_ERR_UNKNOWN_LANE,
+    ALN_ERR_TRUNCATED,
+    ALN_ERR_OVERSIZE,
+    ALN_ERR_CHECKSUM,
+    ALN_ERR_BAD_HEADER,
+    ALN_ERR_SCHEMA,
+    ALN_ERR_IPC,
+    ALN_ERR_ZSTD,
+    ALN_ERR_SHM,
+    ALN_ERR_AUTH,
+    ALN_ERR_UNSUPPORTED,
+    ALN_ERR_IO
+};
+
+enum aln_lane : uint8_t {
+    ALN_LANE_JSON = 1,
+    ALN_LANE_IPC = 2,
+    ALN_LANE_IPC_ZSTD = 3,
+    ALN_LANE_SHM = 4
+};
+
+struct aln_buf {
+    uint8_t *data;
+    size_t len;
+    size_t cap;
+};
+
+ALN_NODISCARD const char *aln_status_text(enum aln_status status);
+
+ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
+ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);
+ALN_NODISCARD enum aln_status aln_buf_append_zeros(struct aln_buf *buf, size_t len);
+void aln_buf_free(struct aln_buf *buf);
+
+#endif /* ALN_H */

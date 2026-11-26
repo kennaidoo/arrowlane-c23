@@ -1,0 +1,43 @@
+CC ?= gcc
+CSTD := -std=c23
+WARN := -Wall -Wextra -Wpedantic -Wshadow -Wvla -Wstrict-prototypes -Werror
+OPT ?= -O2 -g
+# Strict ISO C23 hides the POSIX declarations. This project is Linux only, so it
+# asks for POSIX 2008 and the default source set explicitly.
+CPPFLAGS := -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -D_FORTIFY_SOURCE=3 -Iinclude
+CFLAGS := $(CSTD) $(WARN) $(OPT) -fstack-protector-strong -fPIE
+LDFLAGS := -pie -Wl,-z,relro,-z,now
+LDLIBS := -lzstd -pthread
+
+BUILD := build
+LIB_SRC := $(filter-out src/aln_cli.c,$(wildcard src/*.c))
+TEST_SRC := tests/main.c $(wildcard tests/test_*.c)
+LIB_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(LIB_SRC))
+TEST_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(TEST_SRC))
+
+.PHONY: all test asan-test clean
+
+all: $(BUILD)/aln
+
+$(BUILD)/aln: $(LIB_OBJ) $(BUILD)/src/aln_cli.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	@echo "built $@"
+
+$(BUILD)/tests/run: $(LIB_OBJ) $(TEST_OBJ)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+
+test: $(BUILD)/tests/run
+	./$(BUILD)/tests/run
+
+asan-test: OPT := -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
+asan-test: LDFLAGS += -fsanitize=address,undefined
+asan-test: clean test
+
+clean:
+	rm -rf $(BUILD)
+
+-include $(LIB_OBJ:.o=.d) $(TEST_OBJ:.o=.d)
