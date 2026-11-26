@@ -221,6 +221,9 @@ ALN_NODISCARD enum aln_status aln_json_encode(const struct aln_table *table,
 ALN_NODISCARD uint64_t aln_pow10(unsigned power);
 ALN_NODISCARD enum aln_status aln_schema_decode(const uint8_t *message, size_t len,
                                                 struct aln_schema *out);
+ALN_NODISCARD enum aln_status aln_schema_build_fixture(struct aln_schema *schema);
+ALN_NODISCARD enum aln_status aln_schema_encode(const struct aln_schema *schema,
+                                                struct aln_buf *out);
 void aln_schema_free(struct aln_schema *schema);
 ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
                                    struct aln_fb_table *out);

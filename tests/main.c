@@ -62,6 +62,8 @@ void test_json_lane_line_count(void);
 void test_pow10_table(void);
 void test_schema_decode_golden(void);
 void test_schema_decode_rejects(void);
+void test_schema_write_round_trip(void);
+void test_schema_write_rejects(void);
 
 struct test_case {
     const char *name;
@@ -110,6 +112,8 @@ static const struct test_case kCases[] = {
     {"pow10 table", test_pow10_table},
     {"schema decode golden", test_schema_decode_golden},
     {"schema decode rejects", test_schema_decode_rejects},
+    {"schema write round trip", test_schema_write_round_trip},
+    {"schema write rejects", test_schema_write_rejects},
 };
 
 int main(void) {
