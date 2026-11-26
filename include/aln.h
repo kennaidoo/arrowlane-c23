@@ -65,6 +65,7 @@ ALN_NODISCARD size_t aln_base64_decode(const char *text, size_t len, unsigned ch
                                        size_t cap);
 ALN_NODISCARD size_t aln_format_double(char *out, size_t cap, double value);
 ALN_NODISCARD locale_t aln_c_locale(void);
+ALN_NODISCARD size_t aln_json_string(char *out, size_t cap, const char *text, size_t len);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);

@@ -31,6 +31,10 @@ void test_base64_alphabet(void);
 void test_format_fixed_values(void);
 void test_format_corpus(void);
 void test_format_ignores_host_locale(void);
+void test_json_string_escapes(void);
+void test_json_string_control_and_nul(void);
+void test_json_string_utf8_passes_through(void);
+void test_json_string_corpus(void);
 
 struct test_case {
     const char *name;
@@ -48,6 +52,10 @@ static const struct test_case kCases[] = {
     {"format fixed values", test_format_fixed_values},
     {"format corpus", test_format_corpus},
     {"format ignores host locale", test_format_ignores_host_locale},
+    {"json string escapes", test_json_string_escapes},
+    {"json string control and nul", test_json_string_control_and_nul},
+    {"json string utf8 passes through", test_json_string_utf8_passes_through},
+    {"json string corpus", test_json_string_corpus},
 };
 
 int main(void) {
