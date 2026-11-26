@@ -358,31 +358,25 @@ static int unpack_command(int argc, char **argv) {
         status = aln_schema_decode(schema_bytes, schema_len, &schema);
     }
     struct aln_owned_table owned = {0};
+    struct aln_schema ipc_schema = {0};
+    struct aln_buf raw = {0};
     if (status == ALN_OK) {
         switch ((enum aln_lane)frame.lane) {
             case ALN_LANE_JSON:
                 status = aln_json_decode(&schema, frame.payload, (size_t)frame.payload_len,
                                          &owned);
                 break;
-            case ALN_LANE_IPC: {
-                struct aln_schema ipc_schema = {0};
+            case ALN_LANE_IPC:
                 status = aln_ipc_decode(frame.payload, (size_t)frame.payload_len, &ipc_schema,
                                         &owned);
-                aln_schema_free(&ipc_schema);
                 break;
-            }
-            case ALN_LANE_IPC_ZSTD: {
-                struct aln_buf raw = {0};
+            case ALN_LANE_IPC_ZSTD:
                 status = aln_zstd_decode(frame.payload, (size_t)frame.payload_len,
                                          (size_t)frame.uncompressed_len, &raw);
                 if (status == ALN_OK) {
-                    struct aln_schema ipc_schema = {0};
                     status = aln_ipc_decode(raw.data, raw.len, &ipc_schema, &owned);
-                    aln_schema_free(&ipc_schema);
                 }
-                aln_buf_free(&raw);
                 break;
-            }
             default:
                 status = ALN_ERR_UNSUPPORTED;
                 break;
@@ -410,6 +404,8 @@ static int unpack_command(int argc, char **argv) {
         fprintf(stderr, "error: %s\n", aln_status_text(status));
     }
     aln_owned_table_free(&owned);
+    aln_schema_free(&ipc_schema);
+    aln_buf_free(&raw);
     aln_schema_free(&schema);
     aln_buf_free(&wire);
     return status == ALN_OK ? 0 : 1;

@@ -7,6 +7,7 @@ arrowlane-cpp (Apache License 2.0)
 The following files are adapted from the arrowlane-cpp project:
   interop/canonical.py
   interop/check_select.py
+  interop/check_wire.py
 Copyright (c) 2026 Kennedy Naidoo.
 Licensed under the Apache License, Version 2.0.
 You may obtain a copy of the License at
