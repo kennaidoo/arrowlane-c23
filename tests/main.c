@@ -38,6 +38,7 @@ void test_json_string_corpus(void);
 void test_buf_append_and_grow(void);
 void test_buf_rejects_overflow(void);
 void test_status_text(void);
+void test_prefix_golden(void);
 
 struct test_case {
     const char *name;
@@ -62,6 +63,7 @@ static const struct test_case kCases[] = {
     {"buffer append and grow", test_buf_append_and_grow},
     {"buffer rejects overflow", test_buf_rejects_overflow},
     {"status text", test_status_text},
+    {"prefix golden", test_prefix_golden},
 };
 
 int main(void) {
