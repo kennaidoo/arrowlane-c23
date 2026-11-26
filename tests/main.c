@@ -28,6 +28,9 @@ void test_crc_bitwise_matches(void);
 void test_base64_vectors(void);
 void test_base64_round_trip(void);
 void test_base64_alphabet(void);
+void test_format_fixed_values(void);
+void test_format_corpus(void);
+void test_format_ignores_host_locale(void);
 
 struct test_case {
     const char *name;
@@ -42,6 +45,9 @@ static const struct test_case kCases[] = {
     {"base64 vectors", test_base64_vectors},
     {"base64 round trip", test_base64_round_trip},
     {"base64 alphabet", test_base64_alphabet},
+    {"format fixed values", test_format_fixed_values},
+    {"format corpus", test_format_corpus},
+    {"format ignores host locale", test_format_ignores_host_locale},
 };
 
 int main(void) {
