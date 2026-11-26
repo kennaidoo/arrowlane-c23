@@ -35,6 +35,9 @@ void test_json_string_escapes(void);
 void test_json_string_control_and_nul(void);
 void test_json_string_utf8_passes_through(void);
 void test_json_string_corpus(void);
+void test_buf_append_and_grow(void);
+void test_buf_rejects_overflow(void);
+void test_status_text(void);
 
 struct test_case {
     const char *name;
@@ -56,6 +59,9 @@ static const struct test_case kCases[] = {
     {"json string control and nul", test_json_string_control_and_nul},
     {"json string utf8 passes through", test_json_string_utf8_passes_through},
     {"json string corpus", test_json_string_corpus},
+    {"buffer append and grow", test_buf_append_and_grow},
+    {"buffer rejects overflow", test_buf_rejects_overflow},
+    {"status text", test_status_text},
 };
 
 int main(void) {
