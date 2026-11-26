@@ -25,6 +25,9 @@ void test_smoke(void);
 void test_crc32_known_vector(void);
 void test_crc32_golden_payload(void);
 void test_crc_bitwise_matches(void);
+void test_base64_vectors(void);
+void test_base64_round_trip(void);
+void test_base64_alphabet(void);
 
 struct test_case {
     const char *name;
@@ -36,6 +39,9 @@ static const struct test_case kCases[] = {
     {"crc32 known vector", test_crc32_known_vector},
     {"crc32 golden payload", test_crc32_golden_payload},
     {"crc bitwise matches", test_crc_bitwise_matches},
+    {"base64 vectors", test_base64_vectors},
+    {"base64 round trip", test_base64_round_trip},
+    {"base64 alphabet", test_base64_alphabet},
 };
 
 int main(void) {

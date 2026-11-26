@@ -58,6 +58,10 @@ struct aln_buf {
 
 ALN_NODISCARD const char *aln_status_text(enum aln_status status);
 ALN_NODISCARD uint32_t aln_crc32(const unsigned char *data, size_t len);
+ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, char *out,
+                                       size_t cap);
+ALN_NODISCARD size_t aln_base64_decode(const char *text, size_t len, unsigned char *out,
+                                       size_t cap);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);
