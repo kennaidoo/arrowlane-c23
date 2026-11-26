@@ -136,6 +136,12 @@ ALN_NODISCARD enum aln_status aln_json_unescape(const char *raw, size_t len, cha
                                                 size_t cap, size_t *out_len);
 ALN_NODISCARD enum aln_status aln_header_read(const char *header, size_t len,
                                               struct aln_header_reader *out);
+ALN_NODISCARD enum aln_status aln_frame_write(struct aln_buf *out, enum aln_lane lane,
+                                              uint16_t flags, uint64_t rows, uint64_t ncols,
+                                              uint64_t uncompressed_len, const uint8_t *payload,
+                                              size_t payload_len, const char *schema_b64);
+ALN_NODISCARD enum aln_status aln_frame_read(const uint8_t *wire, size_t len,
+                                             struct aln_frame *out, size_t *header_offset);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);

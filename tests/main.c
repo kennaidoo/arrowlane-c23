@@ -50,6 +50,9 @@ void test_json_unescape(void);
 void test_header_read_golden(void);
 void test_header_read_chunk_and_unknown_keys(void);
 void test_header_read_rejects(void);
+void test_frame_golden_byte_identical(void);
+void test_frame_read_parts(void);
+void test_frame_read_rejects_trailing_and_short(void);
 
 struct test_case {
     const char *name;
@@ -86,6 +89,9 @@ static const struct test_case kCases[] = {
     {"header read golden", test_header_read_golden},
     {"header read chunk and unknown keys", test_header_read_chunk_and_unknown_keys},
     {"header read rejects", test_header_read_rejects},
+    {"frame golden byte identical", test_frame_golden_byte_identical},
+    {"frame read parts", test_frame_read_parts},
+    {"frame read rejects trailing and short", test_frame_read_rejects_trailing_and_short},
 };
 
 int main(void) {
