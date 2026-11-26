@@ -291,6 +291,22 @@ struct aln_decision {
     size_t reject_count;
 };
 
+struct aln_chunk_reader {
+    const uint8_t *wire;
+    size_t len;
+    size_t offset;
+    uint64_t chunks;
+    bool saw_last;
+    char id[33];
+    struct aln_frame frame;
+};
+
+ALN_NODISCARD enum aln_status aln_chunks_pack(const struct aln_table *table, enum aln_lane lane,
+                                              uint32_t rows_per_chunk, struct aln_buf *out);
+ALN_NODISCARD enum aln_status aln_chunks_open(const uint8_t *wire, size_t len,
+                                              struct aln_chunk_reader *out);
+ALN_NODISCARD enum aln_status aln_chunks_next(struct aln_chunk_reader *reader);
+
 ALN_NODISCARD enum aln_status aln_shm_write(const uint8_t *data, size_t len, const char *token,
                                             struct aln_shm_descriptor *out);
 ALN_NODISCARD enum aln_status aln_shm_read(const struct aln_shm_descriptor *descriptor,
