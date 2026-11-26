@@ -1486,7 +1486,8 @@ void test_buf_append_and_grow(void) {
 
 void test_buf_rejects_overflow(void) {
     struct aln_buf buf = {0};
-    CHECK(aln_buf_reserve(&buf, SIZE_MAX) == ALN_ERR_OVERSIZE);
+    buf.len = 2; /* a lying length is enough to make the sum overflow */
+    CHECK(aln_buf_reserve(&buf, SIZE_MAX - 1u) == ALN_ERR_OVERSIZE);
     CHECK(aln_buf_append(&buf, nullptr, 1) == ALN_ERR_INVALID);
     aln_buf_free(&buf);
 }
