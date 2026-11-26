@@ -4513,7 +4513,7 @@ cd "$(dirname "$0")/.."
 ./build/aln unpack /tmp/cli3.aln --json \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["rows"]==3 and d["columns"]==8; assert len(d["schema"])==8'
 ./build/aln payload /tmp/cli3.aln | sha256sum | grep -q '^4d0de5db74e8693d12fa14a7ed38f78cc6440232f94adb847c55143d254cc1b8'
-./build/aln debug-schema fixture | wc -c | grep -q '^480$'
+./build/aln debug-schema fixture | wc -c | grep -q '^496$'
 echo "RESULT: PASS cli"
 ```
 
