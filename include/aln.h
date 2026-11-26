@@ -152,6 +152,36 @@ struct aln_fixture {
     int64_t rows;
 };
 
+#define ALN_MAX_FIELDS 64
+#define ALN_MAX_NAME 64
+
+struct aln_schema_field {
+    char name[ALN_MAX_NAME];
+    enum aln_type type;
+    bool nullable;
+    int32_t precision;
+    int32_t scale;
+    char timezone[ALN_MAX_NAME];
+};
+
+struct aln_schema {
+    int64_t ncols;
+    struct aln_schema_field *fields;
+    struct aln_buf storage;
+};
+
+struct aln_fb {
+    const uint8_t *base;
+    size_t len;
+};
+
+struct aln_fb_table {
+    size_t pos;
+    size_t vtable;
+    uint16_t vtable_bytes;
+    uint16_t table_bytes;
+};
+
 ALN_NODISCARD const char *aln_status_text(enum aln_status status);
 ALN_NODISCARD uint32_t aln_crc32(const unsigned char *data, size_t len);
 ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, char *out,
@@ -189,6 +219,26 @@ ALN_NODISCARD unsigned aln_days_in_month(int year, unsigned month);
 ALN_NODISCARD enum aln_status aln_json_encode(const struct aln_table *table,
                                               struct aln_buf *out);
 ALN_NODISCARD uint64_t aln_pow10(unsigned power);
+ALN_NODISCARD enum aln_status aln_schema_decode(const uint8_t *message, size_t len,
+                                                struct aln_schema *out);
+void aln_schema_free(struct aln_schema *schema);
+ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
+                                   struct aln_fb_table *out);
+ALN_NODISCARD bool aln_fb_root(const struct aln_fb *fb, struct aln_fb_table *out);
+ALN_NODISCARD bool aln_fb_field(const struct aln_fb *fb, const struct aln_fb_table *table,
+                                uint16_t slot, size_t *out);
+ALN_NODISCARD bool aln_fb_target(const struct aln_fb *fb, const struct aln_fb_table *table,
+                                 uint16_t slot, size_t *out);
+ALN_NODISCARD bool aln_fb_u8_at(const struct aln_fb *fb, size_t at, uint8_t *out);
+ALN_NODISCARD bool aln_fb_i16_at(const struct aln_fb *fb, size_t at, int16_t *out);
+ALN_NODISCARD bool aln_fb_i32_at(const struct aln_fb *fb, size_t at, int32_t *out);
+ALN_NODISCARD bool aln_fb_i64_at(const struct aln_fb *fb, size_t at, int64_t *out);
+ALN_NODISCARD bool aln_fb_string(const struct aln_fb *fb, const struct aln_fb_table *table,
+                                 uint16_t slot, const char **text, size_t *len);
+ALN_NODISCARD bool aln_fb_vector(const struct aln_fb *fb, const struct aln_fb_table *table,
+                                 uint16_t slot, uint32_t *count, size_t *data);
+ALN_NODISCARD bool aln_fb_element(const struct aln_fb *fb, size_t data, uint32_t index,
+                                  size_t *out);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);
