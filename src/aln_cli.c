@@ -57,6 +57,7 @@ static int usage(void) {
             "       aln payload FILE\n"
             "       aln payload-frame --lane L --rows N --out FILE\n"
             "       aln bench --rows N --repeats N [--json]\n"
+            "       aln fuzz [--iterations N]\n"
             "       aln debug-schema fixture|read FILE\n"
             "       aln describe\n");
     return 2;
@@ -709,6 +710,80 @@ static int bench_command(int argc, char **argv) {
     return status == ALN_OK ? 0 : 1;
 }
 
+static bool fuzz_status_ok(enum aln_status status) {
+    switch (status) {
+        case ALN_OK:
+        case ALN_ERR_CHECKSUM:
+        case ALN_ERR_BAD_HEADER:
+        case ALN_ERR_TRUNCATED:
+        case ALN_ERR_OVERSIZE:
+        case ALN_ERR_UNKNOWN_LANE:
+        case ALN_ERR_BAD_MAGIC:
+        case ALN_ERR_BAD_VERSION:
+        case ALN_ERR_SCHEMA:
+        case ALN_ERR_UNSUPPORTED:
+        case ALN_ERR_IPC:
+        case ALN_ERR_ZSTD:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static int fuzz_command(int argc, char **argv) {
+    long iterations = 20000;
+    for (int index = 0; index < argc; ++index) {
+        if (strcmp(argv[index], "--iterations") == 0) {
+            if (++index >= argc) {
+                return usage();
+            }
+            iterations = strtol(argv[index], nullptr, 10);
+        } else {
+            return usage();
+        }
+    }
+    if (iterations < 0 || iterations > 10'000'000) {
+        return usage();
+    }
+    struct aln_buf frame = {0};
+    if (!load_file("tests/fixtures/golden3.frame", &frame) || frame.len == 0u) {
+        fprintf(stderr, "error: %s\n", aln_status_text(ALN_ERR_IO));
+        aln_buf_free(&frame);
+        return 1;
+    }
+    if (frame.len > 4096u) {
+        fprintf(stderr, "error: %s\n", aln_status_text(ALN_ERR_OVERSIZE));
+        aln_buf_free(&frame);
+        return 1;
+    }
+    unsigned char copy[4096];
+    uint32_t state = 0x12345678u;
+    for (long iteration = 0; iteration < iterations; ++iteration) {
+        memcpy(copy, frame.data, frame.len);
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        const size_t at = (size_t)state % frame.len;
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        copy[at] ^= (unsigned char)(state >> 24);
+        struct aln_frame parsed = {0};
+        size_t header_offset = 0;
+        const enum aln_status status =
+            aln_frame_read(copy, frame.len, &parsed, &header_offset);
+        if (!fuzz_status_ok(status)) {
+            fprintf(stderr, "error: unexpected status %s at iteration %ld\n",
+                    aln_status_text(status), iteration);
+            aln_buf_free(&frame);
+            return 1;
+        }
+    }
+    aln_buf_free(&frame);
+    printf("RESULT: PASS iterations=%ld crashes=0\n", iterations);
+    return 0;
+}
+
 static int describe_command(void) {
     printf("{\"name\":\"arrowlane-c23\",\"version\":\"0.1.0\",\"lanes\":[\"json\",\"ipc\","
            "\"ipc-zstd\",\"shm\"],\"features\":[\"select\",\"pack\",\"unpack\",\"payload\","
@@ -741,6 +816,9 @@ int main(int argc, char **argv) {
     }
     if (strcmp(argv[1], "bench") == 0) {
         return bench_command(argc - 2, argv + 2);
+    }
+    if (strcmp(argv[1], "fuzz") == 0) {
+        return fuzz_command(argc - 2, argv + 2);
     }
     if (strcmp(argv[1], "debug-schema") == 0) {
         return debug_schema_command(argc - 2, argv + 2);

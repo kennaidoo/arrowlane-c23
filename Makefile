@@ -16,7 +16,7 @@ TEST_SRC := tests/main.c tests/support.c $(wildcard tests/test_*.c)
 LIB_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(LIB_SRC))
 TEST_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(TEST_SRC))
 
-.PHONY: all test asan-test clean
+.PHONY: all test asan-test fuzz fuzz-deterministic clean
 
 all: $(BUILD)/aln
 
@@ -33,6 +33,15 @@ $(BUILD)/%.o: %.c
 
 test: $(BUILD)/tests/run
 	./$(BUILD)/tests/run
+
+fuzz:
+	@mkdir -p $(BUILD)
+	clang $(CPPFLAGS) -std=c23 -g -O1 -fsanitize=fuzzer,address,undefined \
+	  tests/fuzz_frame.c $(LIB_SRC) -lzstd -pthread -o $(BUILD)/fuzz_frame
+	./$(BUILD)/fuzz_frame -runs=100000 -max_len=8192
+
+fuzz-deterministic: $(BUILD)/aln
+	./$(BUILD)/aln fuzz --iterations 20000
 
 asan-test: OPT := -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
 asan-test: LDFLAGS += -fsanitize=address,undefined

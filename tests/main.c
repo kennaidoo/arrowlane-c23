@@ -86,6 +86,7 @@ void test_property_float_round_trip(void);
 void test_property_escape_inverse(void);
 void test_property_table_round_trip(void);
 void test_property_selector(void);
+void test_fuzz_mutations(void);
 
 struct test_case {
     const char *name;
@@ -158,6 +159,7 @@ static const struct test_case kCases[] = {
     {"property escape inverse", test_property_escape_inverse},
     {"property table round trip", test_property_table_round_trip},
     {"property selector", test_property_selector},
+    {"fuzz mutations", test_fuzz_mutations},
 };
 
 int main(void) {

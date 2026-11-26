@@ -5161,6 +5161,7 @@ Adopted code changes are committed separately, one per candidate that wins.
 **Files:**
 - Create: `tests/test_fuzz.c`
 - Create: `tests/fuzz_frame.c`
+- Modify: `src/aln_cli.c` (the `fuzz` verb, which Task 25 omitted)
 - Modify: `tests/main.c`
 - Modify: `Makefile`
 
@@ -5219,9 +5220,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
 Add to the Makefile:
 
 ```make
-fuzz: $(LIB_OBJ)
-	clang -std=c23 -g -O1 -fsanitize=fuzzer,address,undefined -Iinclude \
-	  tests/fuzz_frame.c $(LIB_OBJ) -lzstd -o $(BUILD)/fuzz_frame
+fuzz:
+	@mkdir -p $(BUILD)
+	clang $(CPPFLAGS) -std=c23 -g -O1 -fsanitize=fuzzer,address,undefined \
+	  tests/fuzz_frame.c $(LIB_SRC) -lzstd -pthread -o $(BUILD)/fuzz_frame
 	./$(BUILD)/fuzz_frame -runs=100000 -max_len=8192
 
 fuzz-deterministic: $(BUILD)/aln
