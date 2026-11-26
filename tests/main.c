@@ -45,6 +45,8 @@ void test_header_golden(void);
 void test_header_chunk_is_first(void);
 void test_header_zstd_and_segment_order(void);
 void test_header_rejects_oversize(void);
+void test_json_tokens(void);
+void test_json_unescape(void);
 
 struct test_case {
     const char *name;
@@ -76,6 +78,8 @@ static const struct test_case kCases[] = {
     {"header chunk is first", test_header_chunk_is_first},
     {"header zstd and segment order", test_header_zstd_and_segment_order},
     {"header rejects oversize", test_header_rejects_oversize},
+    {"json tokens", test_json_tokens},
+    {"json unescape", test_json_unescape},
 };
 
 int main(void) {

@@ -83,6 +83,25 @@ struct aln_header {
     bool chunk_last;
 };
 
+enum aln_json_kind : uint8_t {
+    ALN_JSON_OBJECT,
+    ALN_JSON_ARRAY,
+    ALN_JSON_STRING,
+    ALN_JSON_NUMBER,
+    ALN_JSON_TRUE,
+    ALN_JSON_FALSE,
+    ALN_JSON_NULL,
+    ALN_JSON_COLON,
+    ALN_JSON_COMMA,
+    ALN_JSON_END
+};
+
+struct aln_json {
+    const char *p;
+    const char *end;
+    unsigned depth;
+};
+
 ALN_NODISCARD const char *aln_status_text(enum aln_status status);
 ALN_NODISCARD uint32_t aln_crc32(const unsigned char *data, size_t len);
 ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, char *out,
@@ -96,6 +115,11 @@ void aln_prefix_write(uint8_t *out, const struct aln_frame *frame);
 ALN_NODISCARD enum aln_status aln_prefix_read(const uint8_t *wire, size_t len,
                                               struct aln_frame *out, size_t *header_offset);
 ALN_NODISCARD size_t aln_header_write(char *out, size_t cap, const struct aln_header *header);
+ALN_NODISCARD enum aln_status aln_json_next(struct aln_json *it, enum aln_json_kind *kind,
+                                            const char **raw, size_t *len, double *number);
+ALN_NODISCARD enum aln_status aln_json_skip(struct aln_json *it, unsigned max_depth);
+ALN_NODISCARD enum aln_status aln_json_unescape(const char *raw, size_t len, char *out,
+                                                size_t cap, size_t *out_len);
 
 ALN_NODISCARD enum aln_status aln_buf_reserve(struct aln_buf *buf, size_t extra);
 ALN_NODISCARD enum aln_status aln_buf_append(struct aln_buf *buf, const void *src, size_t len);

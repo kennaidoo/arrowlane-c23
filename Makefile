@@ -3,8 +3,9 @@ CSTD := -std=c23
 WARN := -Wall -Wextra -Wpedantic -Wshadow -Wvla -Wstrict-prototypes -Werror
 OPT ?= -O2 -g
 # Strict ISO C23 hides the POSIX declarations. This project is Linux only, so it
-# asks for POSIX 2008 and the default source set explicitly.
-CPPFLAGS := -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -D_FORTIFY_SOURCE=3 -Iinclude
+# asks for POSIX 2008, the default source set, and GNU source (glibc declares
+# strtod_l only under _GNU_SOURCE).
+CPPFLAGS := -D_GNU_SOURCE -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -D_FORTIFY_SOURCE=3 -Iinclude
 CFLAGS := $(CSTD) $(WARN) $(OPT) -fstack-protector-strong -fPIE
 LDFLAGS := -pie -Wl,-z,relro,-z,now
 LDLIBS := -lzstd -pthread
