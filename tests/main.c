@@ -64,6 +64,9 @@ void test_schema_decode_golden(void);
 void test_schema_decode_rejects(void);
 void test_schema_write_round_trip(void);
 void test_schema_write_rejects(void);
+void test_json_round_trip_digests(void);
+void test_json_decode_rejects(void);
+void test_json_decode_date_validation(void);
 
 struct test_case {
     const char *name;
@@ -114,6 +117,9 @@ static const struct test_case kCases[] = {
     {"schema decode rejects", test_schema_decode_rejects},
     {"schema write round trip", test_schema_write_round_trip},
     {"schema write rejects", test_schema_write_rejects},
+    {"json round trip digests", test_json_round_trip_digests},
+    {"json decode rejects", test_json_decode_rejects},
+    {"json decode date validation", test_json_decode_date_validation},
 };
 
 int main(void) {

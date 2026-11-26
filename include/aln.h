@@ -170,6 +170,13 @@ struct aln_schema {
     struct aln_buf storage;
 };
 
+struct aln_owned_table {
+    struct aln_table table;
+    struct aln_column *cols;
+    void *blocks[64];
+    size_t nblocks;
+};
+
 struct aln_fb {
     const uint8_t *base;
     size_t len;
@@ -225,6 +232,10 @@ ALN_NODISCARD enum aln_status aln_schema_build_fixture(struct aln_schema *schema
 ALN_NODISCARD enum aln_status aln_schema_encode(const struct aln_schema *schema,
                                                 struct aln_buf *out);
 void aln_schema_free(struct aln_schema *schema);
+ALN_NODISCARD enum aln_status aln_json_decode(const struct aln_schema *schema,
+                                              const uint8_t *payload, size_t len,
+                                              struct aln_owned_table *out);
+void aln_owned_table_free(struct aln_owned_table *table);
 ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
                                    struct aln_fb_table *out);
 ALN_NODISCARD bool aln_fb_root(const struct aln_fb *fb, struct aln_fb_table *out);
