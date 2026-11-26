@@ -212,7 +212,8 @@ ALN_NODISCARD enum aln_status aln_header_read(const char *header, size_t len,
 ALN_NODISCARD enum aln_status aln_frame_write(struct aln_buf *out, enum aln_lane lane,
                                               uint16_t flags, uint64_t rows, uint64_t ncols,
                                               uint64_t uncompressed_len, const uint8_t *payload,
-                                              size_t payload_len, const char *schema_b64);
+                                              size_t payload_len, const char *schema_b64,
+                                              const struct aln_header *header);
 ALN_NODISCARD enum aln_status aln_frame_read(const uint8_t *wire, size_t len,
                                              struct aln_frame *out, size_t *header_offset);
 ALN_NODISCARD uint32_t aln_column_digest(const struct aln_column *column, int64_t rows);
@@ -242,6 +243,12 @@ ALN_NODISCARD enum aln_status aln_ipc_encode(const struct aln_table *table,
 ALN_NODISCARD enum aln_status aln_ipc_decode(const uint8_t *wire, size_t len,
                                              struct aln_schema *schema,
                                              struct aln_owned_table *out);
+ALN_NODISCARD enum aln_status aln_zstd_encode(const uint8_t *src, size_t len, int level,
+                                              struct aln_buf *out);
+ALN_NODISCARD enum aln_status aln_zstd_decode(const uint8_t *src, size_t len, size_t cap,
+                                              struct aln_buf *out);
+ALN_NODISCARD enum aln_status aln_pack(const struct aln_table *table, enum aln_lane lane,
+                                       int level, struct aln_buf *out);
 ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
                                    struct aln_fb_table *out);
 ALN_NODISCARD bool aln_fb_root(const struct aln_fb *fb, struct aln_fb_table *out);

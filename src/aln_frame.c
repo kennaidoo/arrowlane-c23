@@ -19,7 +19,7 @@ static const char *lane_media_type(enum aln_lane lane) {
 enum aln_status aln_frame_write(struct aln_buf *out, enum aln_lane lane, uint16_t flags,
                                 uint64_t rows, uint64_t ncols, uint64_t uncompressed_len,
                                 const uint8_t *payload, size_t payload_len,
-                                const char *schema_b64) {
+                                const char *schema_b64, const struct aln_header *header) {
     if (out == nullptr || schema_b64 == nullptr) {
         return ALN_ERR_INVALID;
     }
@@ -34,18 +34,22 @@ enum aln_status aln_frame_write(struct aln_buf *out, enum aln_lane lane, uint16_
         return ALN_ERR_UNKNOWN_LANE;
     }
     const bool zstd = lane == ALN_LANE_IPC_ZSTD;
-    const struct aln_header header = {
-        .media_type = media_type,
-        .ncols = ncols,
-        .producer = ALN_PRODUCER,
-        .schema_b64 = schema_b64,
-        .codec = zstd ? "zstd" : nullptr,
-        .zstd_level = zstd ? 3 : -1,
-        .segment = nullptr,
-        .has_chunk = false,
-    };
+    struct aln_header default_header;
+    if (header == nullptr) {
+        default_header = (struct aln_header){
+            .media_type = media_type,
+            .ncols = ncols,
+            .producer = ALN_PRODUCER,
+            .schema_b64 = schema_b64,
+            .codec = zstd ? "zstd" : nullptr,
+            .zstd_level = zstd ? 3 : -1,
+            .segment = nullptr,
+            .has_chunk = false,
+        };
+        header = &default_header;
+    }
     char header_text[ALN_MAX_HEADER_BYTES + 1u];
-    const size_t header_len = aln_header_write(header_text, sizeof header_text, &header);
+    const size_t header_len = aln_header_write(header_text, sizeof header_text, header);
     if (header_len == 0u) {
         return ALN_ERR_OVERSIZE;
     }

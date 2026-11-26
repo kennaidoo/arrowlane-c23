@@ -69,6 +69,9 @@ void test_json_decode_rejects(void);
 void test_json_decode_date_validation(void);
 void test_ipc_write_framing(void);
 void test_ipc_read_golden(void);
+void test_zstd_round_trip(void);
+void test_zstd_rejects_junk(void);
+void test_pack_zstd_round_trip(void);
 
 struct test_case {
     const char *name;
@@ -124,6 +127,9 @@ static const struct test_case kCases[] = {
     {"json decode date validation", test_json_decode_date_validation},
     {"ipc write framing", test_ipc_write_framing},
     {"ipc read golden", test_ipc_read_golden},
+    {"zstd round trip", test_zstd_round_trip},
+    {"zstd rejects junk", test_zstd_rejects_junk},
+    {"pack zstd round trip", test_pack_zstd_round_trip},
 };
 
 int main(void) {

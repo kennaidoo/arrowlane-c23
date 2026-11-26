@@ -29,7 +29,7 @@ void test_frame_golden_byte_identical(void) {
 
     struct aln_buf out = {0};
     CHECK(aln_frame_write(&out, ALN_LANE_JSON, 0, 3, 8, 606, kPayload, sizeof kPayload,
-                          (const char *)schema_b64) == ALN_OK);
+                          (const char *)schema_b64, nullptr) == ALN_OK);
     CHECK(out.len == sizeof kFrame);
     CHECK_BYTES(out.data, kFrame, sizeof kFrame);
     aln_buf_free(&out);
