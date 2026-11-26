@@ -12,7 +12,7 @@ LDLIBS := -lzstd -pthread
 
 BUILD := build
 LIB_SRC := $(filter-out src/aln_cli.c,$(wildcard src/*.c))
-TEST_SRC := tests/main.c $(wildcard tests/test_*.c)
+TEST_SRC := tests/main.c tests/support.c $(wildcard tests/test_*.c)
 LIB_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(LIB_SRC))
 TEST_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(TEST_SRC))
 
