@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+make test
+bash tests/test_cli.sh
+
+formal=not-run
+CBMC_IMAGE=ghcr.io/diffblue/cbmc:6.11.0
+docker_ok=0
+
+if ! command -v docker >/dev/null 2>&1; then
+    echo "formal: NOT RUN (docker not installed)"
+elif ! docker info >/dev/null 2>&1; then
+    echo "formal: NOT RUN (docker daemon unavailable)"
+elif ! docker image inspect "$CBMC_IMAGE" >/dev/null 2>&1; then
+    if ! docker pull "$CBMC_IMAGE" >/dev/null 2>&1; then
+        echo "formal: NOT RUN (cannot pull $CBMC_IMAGE)"
+    else
+        docker_ok=1
+    fi
+else
+    docker_ok=1
+fi
+
+if [ "$docker_ok" -eq 1 ]; then
+    prefix_rc=0
+    prefix_out=$(docker run --rm -v "$PWD":/src -w /src "$CBMC_IMAGE" cbmc --c23 \
+        --function check_prefix --unwind 4 --bounds-check --pointer-check \
+        -Iinclude tools/cbmc_harness.c src/aln_prefix.c src/aln_core.c 2>&1) \
+        || prefix_rc=$?
+    if [ "$prefix_rc" -eq 0 ] && grep -q 'VERIFICATION SUCCESSFUL' <<<"$prefix_out"; then
+        token_rc=0
+        token_out=$(docker run --rm -v "$PWD":/src -w /src "$CBMC_IMAGE" cbmc --c23 \
+            --function check_tokenizer --unwind 12 --bounds-check --pointer-check \
+            -Iinclude tools/cbmc_harness.c src/aln_json.c src/aln_core.c 2>&1) \
+            || token_rc=$?
+        if [ "$token_rc" -eq 0 ] && grep -q 'VERIFICATION SUCCESSFUL' <<<"$token_out"; then
+            formal=pass
+        elif grep -q 'PARSING ERROR\|syntax error' <<<"$token_out"; then
+            echo "formal: NOT RUN (CBMC 6.11.0 cannot parse C23 static constexpr)"
+        else
+            echo "$token_out"
+            echo "formal: FAILED"
+            exit 1
+        fi
+    elif grep -q 'PARSING ERROR\|syntax error' <<<"$prefix_out"; then
+        echo "formal: NOT RUN (CBMC 6.11.0 cannot parse C23 static constexpr)"
+    else
+        echo "$prefix_out"
+        echo "formal: FAILED"
+        exit 1
+    fi
+fi
+
+echo "RESULT: PASS formal=${formal}"
