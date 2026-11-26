@@ -54,6 +54,25 @@ uint32_t aln_costmodel_sha256_prefix(void) {
     return 0x334f1b55u;
 }
 
+double aln_predict_ms(enum aln_lane lane, uint64_t arrow_bytes, enum aln_topology topology,
+                      enum aln_policy policy) {
+    if (topology > ALN_TOPO_WIDE_AREA || policy > ALN_POLICY_CPU) {
+        return 0.0;
+    }
+    int found = -1;
+    for (int index = 0; index < 4; ++index) {
+        if (kModel[index].lane == lane) {
+            found = index;
+            break;
+        }
+    }
+    if (found < 0) {
+        return 0.0;
+    }
+    const double mb = (double)(arrow_bytes > 0 ? arrow_bytes : 1u) / 1e6;
+    return predict(&kModel[found], mb, topology, policy);
+}
+
 enum aln_status aln_select(uint64_t rows, uint64_t arrow_bytes, enum aln_topology topology,
                            enum aln_policy policy, const char *const *allowed, bool shm_ready,
                            struct aln_decision *out) {

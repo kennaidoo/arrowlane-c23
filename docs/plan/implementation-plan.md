@@ -4832,15 +4832,14 @@ void test_property_table_round_trip(void) {
 }
 
 void test_property_selector(void) {
-    /* Determinism and monotonicity: for the latency policy a bigger table never
-     * predicts less time on the same lane, and the same input gives the same
-     * decision twice. */
+    /* For the latency policy a bigger table never predicts less time on the
+     * same lane, and the same input gives the same decision twice. */
     for (int axis = 0; axis < 3; ++axis) {
         const enum aln_topology topology = (enum aln_topology)axis;
-        for (int sample = 1; sample <= 200; ++sample) {
-            const uint64_t bytes = (uint64_t)sample * 10000u;
+        for (int lane = 1; lane <= 4; ++lane) {
             double previous = -1.0;
-            for (int lane = 1; lane <= 4; ++lane) {
+            for (int sample = 1; sample <= 200; ++sample) {
+                const uint64_t bytes = (uint64_t)sample * 10000u;
                 const double value = aln_predict_ms((enum aln_lane)lane, bytes, topology,
                                                     ALN_POLICY_LATENCY);
                 if (value < previous) {
@@ -4848,6 +4847,9 @@ void test_property_selector(void) {
                 }
                 previous = value;
             }
+        }
+        for (int sample = 1; sample <= 200; ++sample) {
+            const uint64_t bytes = (uint64_t)sample * 10000u;
             struct aln_decision first = {0};
             struct aln_decision second = {0};
             CHECK(aln_select(1000, bytes, topology, ALN_POLICY_LATENCY, nullptr, false,

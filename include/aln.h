@@ -317,6 +317,8 @@ ALN_NODISCARD enum aln_status aln_select(uint64_t rows, uint64_t arrow_bytes,
                                          enum aln_topology topology, enum aln_policy policy,
                                          const char *const *allowed, bool shm_ready,
                                          struct aln_decision *out);
+ALN_NODISCARD double aln_predict_ms(enum aln_lane lane, uint64_t arrow_bytes,
+                                    enum aln_topology topology, enum aln_policy policy);
 ALN_NODISCARD uint32_t aln_costmodel_sha256_prefix(void);
 ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
                                    struct aln_fb_table *out);

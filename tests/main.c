@@ -80,6 +80,12 @@ void test_select_known_cases(void);
 void test_cost_model_digest(void);
 void test_chunks_round_trip(void);
 void test_chunks_reject_mixed_id(void);
+void test_property_crc_affine(void);
+void test_property_base64_inverse(void);
+void test_property_float_round_trip(void);
+void test_property_escape_inverse(void);
+void test_property_table_round_trip(void);
+void test_property_selector(void);
 
 struct test_case {
     const char *name;
@@ -146,6 +152,12 @@ static const struct test_case kCases[] = {
     {"cost model digest", test_cost_model_digest},
     {"chunks round trip", test_chunks_round_trip},
     {"chunks reject mixed id", test_chunks_reject_mixed_id},
+    {"property crc affine", test_property_crc_affine},
+    {"property base64 inverse", test_property_base64_inverse},
+    {"property float round trip", test_property_float_round_trip},
+    {"property escape inverse", test_property_escape_inverse},
+    {"property table round trip", test_property_table_round_trip},
+    {"property selector", test_property_selector},
 };
 
 int main(void) {
