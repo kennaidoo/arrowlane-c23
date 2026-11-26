@@ -3,6 +3,7 @@
 #include "aln.h"
 
 #include <stdio.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -18,12 +19,16 @@ void test_shm_round_trip(void) {
     CHECK(descriptor.length == 7);
     CHECK(descriptor.crc32 == aln_crc32(data.data, data.len));
 
+    char path[128];
+    snprintf(path, sizeof path, "/dev/shm/%s", descriptor.name);
+    struct stat info;
+    CHECK(stat(path, &info) == 0);
+    CHECK((info.st_mode & 0777) == 0600);
+
     struct aln_buf back = {0};
     CHECK(aln_shm_read(&descriptor, token, &back) == ALN_OK);
     CHECK(back.len == 7);
     CHECK_BYTES(back.data, "payload", 7);
-    char path[128];
-    snprintf(path, sizeof path, "/dev/shm/%s", descriptor.name);
     CHECK(access(path, F_OK) != 0);
     aln_buf_free(&back);
     aln_buf_free(&data);
