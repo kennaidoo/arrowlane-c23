@@ -72,6 +72,10 @@ void test_ipc_read_golden(void);
 void test_zstd_round_trip(void);
 void test_zstd_rejects_junk(void);
 void test_pack_zstd_round_trip(void);
+void test_shm_round_trip(void);
+void test_shm_rejects(void);
+void test_shm_sweep(void);
+void test_shm_two_process(void);
 
 struct test_case {
     const char *name;
@@ -130,6 +134,10 @@ static const struct test_case kCases[] = {
     {"zstd round trip", test_zstd_round_trip},
     {"zstd rejects junk", test_zstd_rejects_junk},
     {"pack zstd round trip", test_pack_zstd_round_trip},
+    {"shm round trip", test_shm_round_trip},
+    {"shm rejects", test_shm_rejects},
+    {"shm sweep", test_shm_sweep},
+    {"shm two process", test_shm_two_process},
 };
 
 int main(void) {

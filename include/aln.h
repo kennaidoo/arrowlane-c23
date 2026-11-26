@@ -249,6 +249,21 @@ ALN_NODISCARD enum aln_status aln_zstd_decode(const uint8_t *src, size_t len, si
                                               struct aln_buf *out);
 ALN_NODISCARD enum aln_status aln_pack(const struct aln_table *table, enum aln_lane lane,
                                        int level, struct aln_buf *out);
+
+struct aln_shm_descriptor {
+    char name[40];
+    uint64_t length;
+    uint32_t crc32;
+    uint32_t offset;
+    char token[64];
+};
+
+ALN_NODISCARD enum aln_status aln_shm_write(const uint8_t *data, size_t len, const char *token,
+                                            struct aln_shm_descriptor *out);
+ALN_NODISCARD enum aln_status aln_shm_read(const struct aln_shm_descriptor *descriptor,
+                                           const char *token, struct aln_buf *out);
+void aln_shm_discard(const struct aln_shm_descriptor *descriptor);
+ALN_NODISCARD size_t aln_shm_sweep(double ttl_seconds);
 ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
                                    struct aln_fb_table *out);
 ALN_NODISCARD bool aln_fb_root(const struct aln_fb *fb, struct aln_fb_table *out);
