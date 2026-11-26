@@ -22,6 +22,9 @@ void aln_test_failf(const char *file, int line, const char *format, ...) {
 }
 
 void test_smoke(void);
+void test_crc32_known_vector(void);
+void test_crc32_golden_payload(void);
+void test_crc_bitwise_matches(void);
 
 struct test_case {
     const char *name;
@@ -30,6 +33,9 @@ struct test_case {
 
 static const struct test_case kCases[] = {
     {"smoke", test_smoke},
+    {"crc32 known vector", test_crc32_known_vector},
+    {"crc32 golden payload", test_crc32_golden_payload},
+    {"crc bitwise matches", test_crc_bitwise_matches},
 };
 
 int main(void) {
