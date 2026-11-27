@@ -316,6 +316,22 @@ static int pack_command(int argc, char **argv) {
     return status == ALN_OK ? 0 : 1;
 }
 
+static bool schema_equal(const struct aln_schema *left, const struct aln_schema *right) {
+    if (left->ncols != right->ncols) {
+        return false;
+    }
+    for (int64_t index = 0; index < left->ncols; ++index) {
+        const struct aln_schema_field *a = &left->fields[index];
+        const struct aln_schema_field *b = &right->fields[index];
+        if (strcmp(a->name, b->name) != 0 || a->type != b->type ||
+            a->nullable != b->nullable || a->precision != b->precision ||
+            a->scale != b->scale || strcmp(a->timezone, b->timezone) != 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static int unpack_command(int argc, char **argv) {
     const char *path = nullptr;
     bool as_json = false;
@@ -373,12 +389,18 @@ static int unpack_command(int argc, char **argv) {
             case ALN_LANE_IPC:
                 status = aln_ipc_decode(frame.payload, (size_t)frame.payload_len, &ipc_schema,
                                         &owned);
+                if (status == ALN_OK && !schema_equal(&schema, &ipc_schema)) {
+                    status = ALN_ERR_SCHEMA;
+                }
                 break;
             case ALN_LANE_IPC_ZSTD:
                 status = aln_zstd_decode(frame.payload, (size_t)frame.payload_len,
                                          (size_t)frame.uncompressed_len, &raw);
                 if (status == ALN_OK) {
                     status = aln_ipc_decode(raw.data, raw.len, &ipc_schema, &owned);
+                }
+                if (status == ALN_OK && !schema_equal(&schema, &ipc_schema)) {
+                    status = ALN_ERR_SCHEMA;
                 }
                 break;
             default:

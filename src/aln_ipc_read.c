@@ -71,7 +71,7 @@ static enum aln_status decode_batch(const uint8_t *meta, size_t meta_len, const 
     if (!aln_fb_field(&fb, &batch, 0, &pos) || !aln_fb_i64_at(&fb, pos, &rows) || rows < 0) {
         return ALN_ERR_IPC;
     }
-    if (aln_fb_field(&fb, &batch, 3, &pos)) {
+    if (aln_fb_slot_present(&fb, &batch, 3)) {
         return ALN_ERR_UNSUPPORTED;
     }
     uint32_t node_count = 0;
@@ -353,9 +353,11 @@ enum aln_status aln_ipc_decode(const uint8_t *wire, size_t len, struct aln_schem
             return fail(schema, out, ALN_ERR_IPC);
         }
         int64_t body_len = 0;
-        if (aln_fb_field(&fb, &msg, 3, &pos) &&
-            (!aln_fb_i64_at(&fb, pos, &body_len) || body_len < 0)) {
-            return fail(schema, out, ALN_ERR_IPC);
+        if (aln_fb_slot_present(&fb, &msg, 3)) {
+            if (!aln_fb_field(&fb, &msg, 3, &pos) ||
+                !aln_fb_i64_at(&fb, pos, &body_len) || body_len < 0) {
+                return fail(schema, out, ALN_ERR_IPC);
+            }
         }
         if ((uint64_t)body_len > (uint64_t)(len - at)) {
             return fail(schema, out, ALN_ERR_IPC);

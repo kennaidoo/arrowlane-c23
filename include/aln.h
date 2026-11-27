@@ -325,6 +325,8 @@ ALN_NODISCARD bool aln_fb_table_at(const struct aln_fb *fb, size_t pos,
 ALN_NODISCARD bool aln_fb_root(const struct aln_fb *fb, struct aln_fb_table *out);
 ALN_NODISCARD bool aln_fb_field(const struct aln_fb *fb, const struct aln_fb_table *table,
                                 uint16_t slot, size_t *out);
+ALN_NODISCARD bool aln_fb_slot_present(const struct aln_fb *fb,
+                                       const struct aln_fb_table *table, uint16_t slot);
 ALN_NODISCARD bool aln_fb_target(const struct aln_fb *fb, const struct aln_fb_table *table,
                                  uint16_t slot, size_t *out);
 ALN_NODISCARD bool aln_fb_u8_at(const struct aln_fb *fb, size_t at, uint8_t *out);

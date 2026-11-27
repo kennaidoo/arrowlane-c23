@@ -38,10 +38,11 @@ bool aln_fb_table_at(const struct aln_fb *fb, size_t pos, struct aln_fb_table *o
     }
     const uint16_t vtable_bytes = u16le(fb->base + (size_t)vtable);
     const uint16_t table_bytes = u16le(fb->base + (size_t)vtable + 2);
-    if (vtable_bytes < 4u || (size_t)vtable + (size_t)vtable_bytes > fb->len) {
+    if (vtable_bytes < 4u || (vtable_bytes & 1u) != 0u ||
+        (size_t)vtable + (size_t)vtable_bytes > fb->len) {
         return false;
     }
-    if (pos + (size_t)table_bytes > fb->len) {
+    if (table_bytes < 4u || (size_t)pos + (size_t)table_bytes > fb->len) {
         return false;
     }
     out->pos = pos;
@@ -72,12 +73,27 @@ bool aln_fb_field(const struct aln_fb *fb, const struct aln_fb_table *table, uin
     if (offset == 0u) {
         return false;
     }
+    if (offset < 4u || (size_t)offset >= (size_t)table->table_bytes) {
+        return false;
+    }
     const size_t position = table->pos + offset;
-    if (position >= table->pos + (size_t)table->table_bytes) {
+    if (position + 1u > table->pos + (size_t)table->table_bytes) {
         return false;
     }
     *out = position;
     return true;
+}
+
+bool aln_fb_slot_present(const struct aln_fb *fb, const struct aln_fb_table *table,
+                         uint16_t slot) {
+    if (fb == nullptr || table == nullptr) {
+        return false;
+    }
+    const size_t entry = 4u + 2u * (size_t)slot;
+    if (entry + 2u > table->vtable_bytes) {
+        return false;
+    }
+    return u16le(fb->base + table->vtable + entry) != 0u;
 }
 
 bool aln_fb_target(const struct aln_fb *fb, const struct aln_fb_table *table, uint16_t slot,
@@ -87,8 +103,11 @@ bool aln_fb_target(const struct aln_fb *fb, const struct aln_fb_table *table, ui
         return false;
     }
     const uint32_t offset = u32le(fb->base + position);
+    if (offset < 4u) {
+        return false;
+    }
     const size_t result = position + offset;
-    if (result >= fb->len) {
+    if (result + 4u > fb->len) {
         return false;
     }
     *out = result;
@@ -135,7 +154,9 @@ bool aln_fb_string(const struct aln_fb *fb, const struct aln_fb_table *table, ui
     }
     const uint32_t length = u32le(fb->base + position);
     const size_t start = position + 4;
-    if (!range(fb, start, (size_t)length)) {
+    if (!range(fb, start, (size_t)length) ||
+        start + (size_t)length >= fb->len ||
+        fb->base[start + (size_t)length] != 0u) {
         return false;
     }
     *text = (const char *)fb->base + start;
@@ -165,8 +186,11 @@ bool aln_fb_element(const struct aln_fb *fb, size_t data, uint32_t index, size_t
         return false;
     }
     const uint32_t offset = u32le(fb->base + field_pos);
+    if (offset < 4u) {
+        return false;
+    }
     const size_t result = field_pos + offset;
-    if (result >= fb->len) {
+    if (result + 4u > fb->len) {
         return false;
     }
     *out = result;

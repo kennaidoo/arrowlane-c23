@@ -25,8 +25,10 @@ static enum aln_status read_type(const struct aln_fb *fb, const struct aln_fb_ta
         if (!aln_fb_field(fb, &type, 0, &pos) || !aln_fb_i32_at(fb, pos, &bits)) {
             return ALN_ERR_SCHEMA;
         }
-        if (aln_fb_field(fb, &type, 1, &pos) && !aln_fb_u8_at(fb, pos, &sign)) {
-            return ALN_ERR_SCHEMA;
+        if (aln_fb_slot_present(fb, &type, 1)) {
+            if (!aln_fb_field(fb, &type, 1, &pos) || !aln_fb_u8_at(fb, pos, &sign)) {
+                return ALN_ERR_SCHEMA;
+            }
         }
         if (bits != 64 || sign == 0u) {
             return ALN_ERR_UNSUPPORTED;
@@ -64,8 +66,10 @@ static enum aln_status read_type(const struct aln_fb *fb, const struct aln_fb_ta
         if (!aln_fb_field(fb, &type, 1, &pos) || !aln_fb_i32_at(fb, pos, &scale)) {
             return ALN_ERR_SCHEMA;
         }
-        if (aln_fb_field(fb, &type, 2, &pos) && !aln_fb_i32_at(fb, pos, &bits)) {
-            return ALN_ERR_SCHEMA;
+        if (aln_fb_slot_present(fb, &type, 2)) {
+            if (!aln_fb_field(fb, &type, 2, &pos) || !aln_fb_i32_at(fb, pos, &bits)) {
+                return ALN_ERR_SCHEMA;
+            }
         }
         if (precision < 1 || precision > 18 || scale < 0 || scale > precision || bits != 128) {
             return ALN_ERR_UNSUPPORTED;
@@ -77,8 +81,10 @@ static enum aln_status read_type(const struct aln_fb *fb, const struct aln_fb_ta
     }
     case 8: { /* Date */
         int16_t unit = 1;
-        if (aln_fb_field(fb, &type, 0, &pos) && !aln_fb_i16_at(fb, pos, &unit)) {
-            return ALN_ERR_SCHEMA;
+        if (aln_fb_slot_present(fb, &type, 0)) {
+            if (!aln_fb_field(fb, &type, 0, &pos) || !aln_fb_i16_at(fb, pos, &unit)) {
+                return ALN_ERR_SCHEMA;
+            }
         }
         if (unit != 0) {
             return ALN_ERR_UNSUPPORTED;
@@ -88,13 +94,15 @@ static enum aln_status read_type(const struct aln_fb *fb, const struct aln_fb_ta
     }
     case 10: { /* Timestamp */
         int16_t unit = 0;
-        if (aln_fb_field(fb, &type, 0, &pos) && !aln_fb_i16_at(fb, pos, &unit)) {
-            return ALN_ERR_SCHEMA;
+        if (aln_fb_slot_present(fb, &type, 0)) {
+            if (!aln_fb_field(fb, &type, 0, &pos) || !aln_fb_i16_at(fb, pos, &unit)) {
+                return ALN_ERR_SCHEMA;
+            }
         }
         if (unit != 2) {
             return ALN_ERR_UNSUPPORTED;
         }
-        if (aln_fb_field(fb, &type, 1, &pos)) {
+        if (aln_fb_slot_present(fb, &type, 1)) {
             const char *zone = nullptr;
             size_t zone_len = 0;
             if (!aln_fb_string(fb, &type, 1, &zone, &zone_len) || zone_len >= ALN_MAX_NAME) {
@@ -145,8 +153,11 @@ enum aln_status aln_schema_decode(const uint8_t *message, size_t len, struct aln
         return ALN_ERR_SCHEMA;
     }
     int64_t body = 0;
-    if (aln_fb_field(&fb, &msg, 3, &pos) && (!aln_fb_i64_at(&fb, pos, &body) || body != 0)) {
-        return ALN_ERR_SCHEMA;
+    if (aln_fb_slot_present(&fb, &msg, 3)) {
+        if (!aln_fb_field(&fb, &msg, 3, &pos) || !aln_fb_i64_at(&fb, pos, &body) ||
+            body != 0) {
+            return ALN_ERR_SCHEMA;
+        }
     }
     size_t schema_pos = 0;
     if (!aln_fb_target(&fb, &msg, 2, &schema_pos)) {
@@ -157,8 +168,11 @@ enum aln_status aln_schema_decode(const uint8_t *message, size_t len, struct aln
         return ALN_ERR_SCHEMA;
     }
     int16_t endian = 0;
-    if (aln_fb_field(&fb, &schema, 0, &pos) && (!aln_fb_i16_at(&fb, pos, &endian) || endian != 0)) {
-        return ALN_ERR_SCHEMA;
+    if (aln_fb_slot_present(&fb, &schema, 0)) {
+        if (!aln_fb_field(&fb, &schema, 0, &pos) || !aln_fb_i16_at(&fb, pos, &endian) ||
+            endian != 0) {
+            return ALN_ERR_SCHEMA;
+        }
     }
     uint32_t count = 0;
     size_t data = 0;
@@ -180,6 +194,9 @@ enum aln_status aln_schema_decode(const uint8_t *message, size_t len, struct aln
         if (!aln_fb_element(&fb, data, index, &field_pos)) {
             return fail(out, ALN_ERR_SCHEMA);
         }
+        if (field_pos < data + (size_t)count * 4u) {
+            return fail(out, ALN_ERR_SCHEMA);
+        }
         struct aln_fb_table field = {0};
         if (!aln_fb_table_at(&fb, field_pos, &field)) {
             return fail(out, ALN_ERR_SCHEMA);
@@ -194,21 +211,25 @@ enum aln_status aln_schema_decode(const uint8_t *message, size_t len, struct aln
         memcpy(slot->name, name, name_len);
         slot->name[name_len] = '\0';
         uint8_t nullable = 0;
-        if (aln_fb_field(&fb, &field, 1, &pos) && !aln_fb_u8_at(&fb, pos, &nullable)) {
-            return fail(out, ALN_ERR_SCHEMA);
+        if (aln_fb_slot_present(&fb, &field, 1)) {
+            if (!aln_fb_field(&fb, &field, 1, &pos) || !aln_fb_u8_at(&fb, pos, &nullable)) {
+                return fail(out, ALN_ERR_SCHEMA);
+            }
         }
         slot->nullable = nullable != 0u;
         uint8_t tag = 0;
         if (!aln_fb_field(&fb, &field, 2, &pos) || !aln_fb_u8_at(&fb, pos, &tag)) {
             return fail(out, ALN_ERR_SCHEMA);
         }
-        if (aln_fb_field(&fb, &field, 4, &pos)) {
+        if (aln_fb_slot_present(&fb, &field, 4)) {
             return fail(out, ALN_ERR_UNSUPPORTED);
         }
         uint32_t children = 0;
         size_t children_data = 0;
-        if (aln_fb_vector(&fb, &field, 5, &children, &children_data) && children != 0u) {
-            return fail(out, ALN_ERR_UNSUPPORTED);
+        if (aln_fb_slot_present(&fb, &field, 5)) {
+            if (!aln_fb_vector(&fb, &field, 5, &children, &children_data) || children != 0u) {
+                return fail(out, ALN_ERR_UNSUPPORTED);
+            }
         }
         const enum aln_status status = read_type(&fb, &field, tag, slot);
         if (status != ALN_OK) {
