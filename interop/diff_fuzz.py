@@ -91,6 +91,8 @@ def main() -> int:
     parser.add_argument("--cases", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=20261125)
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--save-dir", type=Path, default=None,
+                        help="write mismatching frames here for triage")
     args = parser.parse_args()
     rng = random.Random(args.seed)
     table_mismatches: list[str] = []
@@ -177,6 +179,9 @@ def main() -> int:
                     f"mutation {case} lane {lane} offset {at} payload_len {payload_len}: "
                     f"C=True reference=False reference_error={reference_error[:200]!r}"
                 )
+                if args.save_dir is not None:
+                    args.save_dir.mkdir(parents=True, exist_ok=True)
+                    (args.save_dir / f"{case}.aln").write_bytes(bytes(mutated))
                 false_accepts.append(
                     add_debug(case, detail, mutated, result_m, reference_error, false_accepts)
                 )
@@ -191,6 +196,10 @@ def main() -> int:
                         f"mutation {case} lane {lane} offset {at} payload_len {payload_len}: "
                         f"C=False reference=True"
                     )
+                    if args.save_dir is not None:
+                        strict_dir = args.save_dir / "strict"
+                        strict_dir.mkdir(parents=True, exist_ok=True)
+                        (strict_dir / f"{case}.aln").write_bytes(bytes(mutated))
                     strict_only.append(
                         add_debug(case, detail, mutated, result_m, reference_error, strict_only)
                     )
