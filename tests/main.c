@@ -87,6 +87,9 @@ void test_property_escape_inverse(void);
 void test_property_table_round_trip(void);
 void test_property_selector(void);
 void test_fuzz_mutations(void);
+void test_differential_reject_484(void);
+void test_differential_reject_620(void);
+void test_differential_reject_636(void);
 
 struct test_case {
     const char *name;
@@ -160,6 +163,9 @@ static const struct test_case kCases[] = {
     {"property table round trip", test_property_table_round_trip},
     {"property selector", test_property_selector},
     {"fuzz mutations", test_fuzz_mutations},
+    {"differential reject 484", test_differential_reject_484},
+    {"differential reject 620", test_differential_reject_620},
+    {"differential reject 636", test_differential_reject_636},
 };
 
 int main(void) {
