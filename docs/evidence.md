@@ -5,9 +5,9 @@
 | Host | Linux 7.2.15-4-omarchy x86_64 |
 | CPU | AMD Ryzen 7 5800X3D 8-Core Processor |
 | Compiler | gcc (GCC) 16.2.1 20260810 |
-| Date | 2026-11-26 |
-| Base commit | `053dbab` |
-| Audit change | `tests/test_shm.c` now asserts the shm file mode is 0600 |
+| Date | 2026-11-27 |
+| Base commit | `053dbab`; Task 33 closeout `c5975b7` and `ec8656d` |
+| Audit change | `tests/test_shm.c` asserts the shm file mode is 0600; Task 33 adds the 484/620/636 differential regressions and the Q13 record |
 
 ## Commands and output
 
@@ -27,7 +27,10 @@ ok 63 - property escape inverse
 ok 64 - property table round trip
 ok 65 - property selector
 ok 66 - fuzz mutations
-RESULT: PASS checks=40170 failures=0
+ok 67 - differential reject 484
+ok 68 - differential reject 620
+ok 69 - differential reject 636
+RESULT: PASS checks=40177 failures=0
 ```
 
 ### Golden payload
@@ -48,9 +51,9 @@ $ ./build/aln unpack /tmp/g3.aln --json
 `$ make gate` exited 0. Key lines, in order:
 
 ```text
-RESULT: PASS checks=40170 failures=0
+RESULT: PASS checks=40177 failures=0
 RESULT: PASS iterations=20000 crashes=0
-RESULT: PASS checks=40170 failures=0
+RESULT: PASS checks=40177 failures=0
 OK: 500 rows, 3 lanes, both directions, values and schema identical
 OK: 8 fields, schema equal
 18 of 18 buffers identical
@@ -62,14 +65,14 @@ formal: NOT RUN (CBMC 6.11.0 cannot parse C23 static constexpr)
 RESULT: PASS formal=not-run
 ```
 
-The first `checks=40170` is `make test`. The second is `make asan-test`. The
+The first `checks=40177` is `make test`. The second is `make asan-test`. The
 `iterations=20000` line is `make fuzz-deterministic`.
 
 ## Postconditions Q1 to Q10
 
 | ID | Command | Observed | Verdict |
 |---|---|---|---|
-| Q1 | `make test` | `RESULT: PASS checks=40170 failures=0` | VERIFIED |
+| Q1 | `make test` | `RESULT: PASS checks=40177 failures=0` | VERIFIED |
 | Q2 | `pack --lane json --rows 3`; `payload \| sha256sum` | 606 bytes, `4d0de5db74e8693d12fa14a7ed38f78cc6440232f94adb847c55143d254cc1b8` | VERIFIED |
 | Q3 | `check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd` | `OK: 500 rows, 3 lanes, both directions, values and schema identical` | VERIFIED |
 | Q4 | `check_wire.py`; `unpack /tmp/g3.aln --json` | both directions identical; `rows=3`, `columns=8`, eight schema digests | VERIFIED |
@@ -77,7 +80,7 @@ The first `checks=40170` is `make test`. The second is `make asan-test`. The
 | Q6 | `check_select.py --exe build/aln` | `OK: 388 cases, lane, reason, ms, bytes, scores and rejected identical` | VERIFIED |
 | Q7 | `make test`, case `ok 49 - zstd round trip` | cap one byte short returns `ALN_ERR_OVERSIZE`; `too_small.data == nullptr` | VERIFIED |
 | Q8 | `make test`, cases `ok 52` and `ok 53` | mode 0600, unlinked after attach, wrong token `ALN_ERR_AUTH`, CRC mismatch `ALN_ERR_CHECKSUM` | VERIFIED |
-| Q9 | `make asan-test`; `make fuzz-deterministic` | `RESULT: PASS checks=40170 failures=0`; `RESULT: PASS iterations=20000 crashes=0` | VERIFIED |
+| Q9 | `make asan-test`; `make fuzz-deterministic` | `RESULT: PASS checks=40177 failures=0`; `RESULT: PASS iterations=20000 crashes=0` | VERIFIED |
 | Q10 | `make gate` | exit 0; every step PASS; final `RESULT: PASS formal=not-run` | VERIFIED |
 
 Q8's mode check is the audit change. It uses `stat` before the read and
@@ -90,9 +93,9 @@ that suffix.
 
 | ID | State | Reason |
 |---|---|---|
-| Q11 | VERIFIED | `ok 60` to `ok 65`, `RESULT: PASS checks=40170 failures=0` |
+| Q11 | VERIFIED | `ok 60` to `ok 65`, `RESULT: PASS checks=40177 failures=0` |
 | Q12 | NOT RUN | `include/aln.h:11: syntax error before 'constexpr'`; `PARSING ERROR`; see `docs/formal.md` |
-| Q13 | NOT RUN | differential fuzz is Task 33 |
+| Q13 | VERIFIED | differential fuzz ran: `tables=1000 mutations=1000 table_mismatches=0 false_accepts=0 strict_only=94`; see `docs/differential.md` |
 | Q14 | NOT RUN | allocation failure test is Task 34 |
 | Q15 | NOT RUN | performance gate is Task 35 |
 | Q16 | NOT RUN | conformance report is Task 36 |

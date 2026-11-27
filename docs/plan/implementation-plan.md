@@ -457,7 +457,7 @@ not exist yet. That is the stated reason in the last column.
 | C13 | `make test` and the six `test_property_*` cases | every property case `ok`, `failures=0` | CRC affine identity, base64 inverse, float bits, escape inverse, table round trip or selector determinism breaks |
 | C14 | The two CBMC commands in Task 28 | `VERIFICATION SUCCESSFUL` twice, or `NOT RUN` with the recorded reason | A parser reads outside the buffer or returns an untyped status |
 | C15 | `make test`, cases `test_crc_bitwise_matches`, `test_pow10_table`, `test_month_table` | each case `ok`, `failures=0` | A lookup table drifts from its defining formula |
-| C16 | `python interop/diff_fuzz.py --exe build/aln` | `tables=1000 mutations=1000 mismatches=0` and `RESULT: PASS` | A behaviour difference outside the fixture |
+| C16 | `python interop/diff_fuzz.py --exe build/aln` | `tables=1000 mutations=1000 table_mismatches=0 false_accepts=0 strict_only=94` and `RESULT: PASS strict_only=94` | A table mismatch, a false accept, or an untyped C rejection |
 | C17 | `make alloc-test` | `RESULT: PASS` with `failures=0` and zero leaks | A leaked allocation on an error path |
 | C18 | `python3 scripts/perf_gate.py bench/baseline.json /tmp/current.json` | `RESULT: PASS perf=within-budget` | A speed or peak memory regression |
 | C19 | `bash scripts/conformance.sh` | `docs/conformance.md` ends with `RESULT: PASS` and has no unexpected `NOT RUN` | A check silently skipped or failed |
@@ -5406,6 +5406,11 @@ tables and 1,000 mutated frames, in both directions.
 **Files:**
 - Create: `interop/diff_fuzz.py`
 - Create: `docs/differential.md`
+- Create: `tests/test_diff_corpus.c`
+- Create: `tests/fixtures/mutations/484.aln`
+- Create: `tests/fixtures/mutations/620.aln`
+- Create: `tests/fixtures/mutations/636.aln`
+- Modify: `src/aln_flatbuf.c`, `src/aln_schema_read.c`, `src/aln_ipc_read.c`, `src/aln_json_read.c`, `tests/main.c`
 
 **Step 1: Write the fuzzer**
 
@@ -5577,7 +5582,7 @@ if __name__ == "__main__":
 Before the CLI exists, run it with `--exe /bin/true` and expect a failure report,
 not a crash:
 `uv run --project ~/projects/personal-projects/arrowlane python interop/diff_fuzz.py --exe /bin/true --cases 5`
-Expected: `RESULT: FAIL` with five "C rejected a valid frame" lines.
+Actual: `RESULT: FAIL` with five `C exit 0 with no JSON report` lines. The plan predicted `C rejected a valid frame`; `/bin/true` exits 0 with empty output.
 
 **Step 3: Run it against the real binary**
 
@@ -5586,8 +5591,8 @@ Expected: `RESULT: FAIL` with five "C rejected a valid frame" lines.
 Expected:
 
 ```text
-tables=1000 mutations=1000 mismatches=0
-RESULT: PASS
+tables=1000 mutations=1000 table_mismatches=0 false_accepts=0 strict_only=94
+RESULT: PASS strict_only=94
 ```
 
 `shm` cases write segments under `/dev/shm`. The run leaves none behind; check
@@ -5601,8 +5606,10 @@ the observed line, and every mismatch if a future run finds one.
 **Step 5: Commit**
 
 ```bash
-git add interop/diff_fuzz.py docs/differential.md
+git add interop/diff_fuzz.py tests/test_diff_corpus.c tests/fixtures/mutations docs/differential.md
 git commit -m "test: differential conformance fuzz against the reference"
+# Final closeout: code and test fixes c5975b7 and ec8656d; docs/evidence.md and
+# docs/plan/implementation-plan.md were committed with the Task 33 evidence.
 ```
 
 ---
@@ -6054,7 +6061,7 @@ else V5 is recorded `NOT RUN`.
 |---|---|---|
 | 1 | The flatbuffer writer is the only component with no executed proof that pyarrow accepts its output | Mitigated by Task 17 Step 0, a throwaway spike before the real builder |
 | 2 | The C IPC body is measured against a pyarrow oracle, but the C writer is not yet proven to match it | Task 19 pins every offset and length, and `check_ipc_body.py` compares 18 buffers |
-| 3 | The differential fuzz is sampled, not exhaustive, and limits mutations to the payload | Task 33 states the sample size and seed; the result is a probability, not a proof |
+| 3 | The differential fuzz is sampled, not exhaustive, and limits mutations to the payload | Task 33 states the sample size and seed; final run `table_mismatches=0 false_accepts=0 strict_only=94`; the result is a probability, not a proof |
 | 4 | Tasks 16 to 20 are larger than the 5 minute rule | Split at step level and commit after each step; the plan says so in its risks |
 | 5 | No file descriptor streaming API | Declared non-goal; a socket caller must buffer one frame |
 | 6 | Diagnostics are a status code, not a field and offset | Accepted for v1; a structured error is a later addition |
