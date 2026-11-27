@@ -39,25 +39,29 @@ static bool frame_schema(const unsigned char *wire, size_t len,
 
 void test_differential_reject_484(void) {
     struct aln_frame frame = {0};
-    struct aln_schema schema = {0};
-    CHECK(frame_schema(kCase484, sizeof kCase484, &frame, &schema));
+    struct aln_schema header_schema = {0};
+    CHECK(frame_schema(kCase484, sizeof kCase484, &frame, &header_schema));
+    aln_schema_free(&header_schema);
+    struct aln_schema payload_schema = {0};
     struct aln_owned_table owned = {0};
-    CHECK(aln_ipc_decode(frame.payload, (size_t)frame.payload_len, &schema, &owned) !=
-          ALN_OK);
-    /* On failure aln_ipc_decode frees schema and owned. */
+    CHECK(aln_ipc_decode(frame.payload, (size_t)frame.payload_len, &payload_schema,
+                         &owned) != ALN_OK);
+    /* On failure aln_ipc_decode frees payload_schema and owned. */
 }
 
 void test_differential_reject_620(void) {
     struct aln_frame frame = {0};
-    struct aln_schema schema = {0};
-    CHECK(frame_schema(kCase620, sizeof kCase620, &frame, &schema));
+    struct aln_schema header_schema = {0};
+    CHECK(frame_schema(kCase620, sizeof kCase620, &frame, &header_schema));
+    aln_schema_free(&header_schema);
     struct aln_buf raw = {0};
     CHECK(aln_zstd_decode(frame.payload, (size_t)frame.payload_len,
                           (size_t)frame.uncompressed_len, &raw) == ALN_OK);
+    struct aln_schema payload_schema = {0};
     struct aln_owned_table owned = {0};
-    CHECK(aln_ipc_decode(raw.data, raw.len, &schema, &owned) != ALN_OK);
+    CHECK(aln_ipc_decode(raw.data, raw.len, &payload_schema, &owned) != ALN_OK);
     aln_buf_free(&raw);
-    /* On failure aln_ipc_decode frees schema and owned. */
+    /* On failure aln_ipc_decode frees payload_schema and owned. */
 }
 
 void test_differential_reject_636(void) {
