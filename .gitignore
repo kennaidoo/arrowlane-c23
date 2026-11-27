@@ -2,3 +2,6 @@ build/
 *.o
 *.d
 .aln-*.seg
+__pycache__/
+*.pyc
+.hermes/
