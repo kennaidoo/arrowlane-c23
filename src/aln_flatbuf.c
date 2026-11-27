@@ -45,6 +45,13 @@ bool aln_fb_table_at(const struct aln_fb *fb, size_t pos, struct aln_fb_table *o
     if (table_bytes < 4u || (size_t)pos + (size_t)table_bytes > fb->len) {
         return false;
     }
+    if ((size_t)vtable < pos) {
+        if ((size_t)vtable + (size_t)vtable_bytes > pos) {
+            return false;
+        }
+    } else if ((size_t)vtable < (size_t)pos + (size_t)table_bytes) {
+        return false;
+    }
     out->pos = pos;
     out->vtable = (size_t)vtable;
     out->vtable_bytes = vtable_bytes;

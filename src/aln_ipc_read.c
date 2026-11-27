@@ -29,7 +29,7 @@ static void *grab(struct aln_owned_table *out, size_t count, size_t size) {
 }
 
 static bool buffer_ok(size_t body_len, int64_t offset, int64_t length) {
-    return offset >= 0 && length >= 0 &&
+    return offset >= 0 && (offset & 7) == 0 && length >= 0 &&
            (uint64_t)offset + (uint64_t)length <= (uint64_t)body_len;
 }
 

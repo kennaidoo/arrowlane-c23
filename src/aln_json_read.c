@@ -3,6 +3,51 @@
 #include <stdlib.h>
 #include <string.h>
 
+static bool utf8_valid(const uint8_t *text, size_t len) {
+    size_t index = 0;
+    while (index < len) {
+        const uint8_t lead = text[index];
+        if (lead < 0x80u) {
+            ++index;
+            continue;
+        }
+        size_t extra = 0;
+        uint32_t code = 0;
+        uint32_t minimum = 0;
+        if (lead >= 0xC2u && lead <= 0xDFu) {
+            extra = 1;
+            code = lead & 0x1Fu;
+            minimum = 0x80u;
+        } else if (lead >= 0xE0u && lead <= 0xEFu) {
+            extra = 2;
+            code = lead & 0x0Fu;
+            minimum = 0x800u;
+        } else if (lead >= 0xF0u && lead <= 0xF4u) {
+            extra = 3;
+            code = lead & 0x07u;
+            minimum = 0x10000u;
+        } else {
+            return false;
+        }
+        if (extra > len - index - 1u) {
+            return false;
+        }
+        for (size_t step = 1; step <= extra; ++step) {
+            const uint8_t next = text[index + step];
+            if ((next & 0xC0u) != 0x80u) {
+                return false;
+            }
+            code = (code << 6) | (next & 0x3Fu);
+        }
+        if (code < minimum || code > 0x10FFFFu ||
+            (code >= 0xD800u && code <= 0xDFFFu)) {
+            return false;
+        }
+        index += extra + 1u;
+    }
+    return true;
+}
+
 static void *grab(struct aln_owned_table *out, size_t count, size_t size) {
     if (out->nblocks >= 64u) {
         return nullptr;
@@ -447,6 +492,15 @@ enum aln_status aln_json_decode(const struct aln_schema *schema, const uint8_t *
     }
     if (len > ALN_MAX_UNCOMPRESSED_BYTES) {
         return ALN_ERR_OVERSIZE;
+    }
+    if (!utf8_valid(payload, len)) {
+        return ALN_ERR_BAD_HEADER;
+    }
+    for (size_t index = 0; index < len; ++index) {
+        const uint8_t byte = payload[index];
+        if (byte < 0x20u && byte != '\n' && byte != '\r' && byte != '\t') {
+            return ALN_ERR_BAD_HEADER;
+        }
     }
     memset(out, 0, sizeof *out);
     int64_t rows = 0;
