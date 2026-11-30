@@ -2863,7 +2863,7 @@ uint16_t aln_month_start(unsigned leap, unsigned month) {
     if (month < 1u || month > 12u) {
         return 0u;
     }
-    return kMonthStart[leap ? 1u : 0u][month];
+    return kMonthStart[leap ? 1u : 0u][month - 1u];
 }
 
 unsigned aln_days_in_month(int year, unsigned month) {
@@ -3139,7 +3139,7 @@ void test_json_lane_line_count(void) {
     for (size_t index = 0; index < out.len; ++index) {
         lines += out.data[index] == '\n';
     }
-    CHECK(lines == 500);
+    CHECK(lines == 499); /* 500 rows, no trailing newline */
     CHECK(out.len > 1000u);
     aln_buf_free(&out);
     aln_fixture_free(&fixture);
