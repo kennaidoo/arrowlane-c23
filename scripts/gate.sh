@@ -69,4 +69,6 @@ if [ "$docker_ok" -eq 1 ]; then
     fi
 fi
 
+bash scripts/conformance.sh
+
 echo "RESULT: PASS formal=${formal}"
