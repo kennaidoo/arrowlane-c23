@@ -24,6 +24,7 @@ void aln_test_failf(const char *file, int line, const char *format, ...) {
 void test_alloc_failures_schema(void);
 void test_alloc_failures_json(void);
 void test_alloc_failures_frame(void);
+void test_alloc_failures_ipc(void);
 
 int main(void) {
     static const struct test_case {
@@ -33,6 +34,7 @@ int main(void) {
         {"allocation failures schema", test_alloc_failures_schema},
         {"allocation failures json", test_alloc_failures_json},
         {"allocation failures frame", test_alloc_failures_frame},
+        {"allocation failures ipc", test_alloc_failures_ipc},
     };
     const size_t count = sizeof kCases / sizeof kCases[0];
     for (size_t index = 0; index < count; ++index) {

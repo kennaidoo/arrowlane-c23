@@ -73,3 +73,28 @@ void test_alloc_failures_frame(void) {
     }
     CHECK(leaks == 0);
 }
+
+void test_alloc_failures_ipc(void) {
+    static const unsigned char kIpc[] = {
+#embed "fixtures/fixture3.ipc"
+    };
+    int leaks = 0;
+    for (long limit = 0; limit <= 200; ++limit) {
+        alloc_fail_after(limit);
+        struct aln_schema schema = {0};
+        struct aln_owned_table decoded = {0};
+        const enum aln_status status =
+            aln_ipc_decode(kIpc, sizeof kIpc, &schema, &decoded);
+        aln_owned_table_free(&decoded);
+        aln_schema_free(&schema);
+        alloc_fail_after(-1);
+        if (status != ALN_OK && status != ALN_ERR_NOMEM &&
+            status != ALN_ERR_SCHEMA && status != ALN_ERR_IPC) {
+            CHECK(0);
+        }
+        if (alloc_live() != 0) {
+            ++leaks;
+        }
+    }
+    CHECK(leaks == 0);
+}
