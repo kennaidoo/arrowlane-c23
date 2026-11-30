@@ -98,3 +98,26 @@ void test_alloc_failures_ipc(void) {
     }
     CHECK(leaks == 0);
 }
+
+void test_alloc_failures_pack(void) {
+    struct aln_fixture fixture = {0};
+    CHECK(aln_fixture_build(3, &fixture) == ALN_OK);
+    const long baseline = alloc_live();
+    int leaks = 0;
+    for (long limit = 0; limit <= 200; ++limit) {
+        alloc_fail_after(limit);
+        struct aln_buf frame = {0};
+        const enum aln_status status = aln_pack(&fixture.table, ALN_LANE_JSON, 3, &frame);
+        aln_buf_free(&frame);
+        alloc_fail_after(-1);
+        if (status != ALN_OK && status != ALN_ERR_NOMEM) {
+            CHECK(0);
+        }
+        if (alloc_live() != baseline) {
+            ++leaks;
+        }
+    }
+    CHECK(leaks == 0);
+    aln_fixture_free(&fixture);
+    CHECK(alloc_live() == 0);
+}

@@ -25,6 +25,7 @@ void test_alloc_failures_schema(void);
 void test_alloc_failures_json(void);
 void test_alloc_failures_frame(void);
 void test_alloc_failures_ipc(void);
+void test_alloc_failures_pack(void);
 
 int main(void) {
     static const struct test_case {
@@ -35,6 +36,7 @@ int main(void) {
         {"allocation failures json", test_alloc_failures_json},
         {"allocation failures frame", test_alloc_failures_frame},
         {"allocation failures ipc", test_alloc_failures_ipc},
+        {"allocation failures pack", test_alloc_failures_pack},
     };
     const size_t count = sizeof kCases / sizeof kCases[0];
     for (size_t index = 0; index < count; ++index) {
