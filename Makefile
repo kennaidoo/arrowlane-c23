@@ -16,7 +16,7 @@ TEST_SRC := tests/main.c tests/support.c $(wildcard tests/test_*.c)
 LIB_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(LIB_SRC))
 TEST_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(TEST_SRC))
 
-.PHONY: all test asan-test fuzz fuzz-deterministic gate clean
+.PHONY: all test asan-test fuzz fuzz-deterministic gate alloc-test clean
 
 all: $(BUILD)/aln
 
@@ -33,6 +33,13 @@ $(BUILD)/%.o: %.c
 
 test: $(BUILD)/tests/run
 	./$(BUILD)/tests/run
+
+$(BUILD)/tests/alloc_fail: $(LIB_OBJ) $(BUILD)/tests/alloc_main.o $(BUILD)/tests/alloc_fail.o $(BUILD)/tests/alloc_hooks.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free \
+	  -o $@ $^ $(LDLIBS)
+
+alloc-test: $(BUILD)/tests/alloc_fail
+	./$(BUILD)/tests/alloc_fail
 
 fuzz:
 	@mkdir -p $(BUILD)
@@ -53,4 +60,4 @@ asan-test: clean test
 clean:
 	rm -rf $(BUILD)
 
--include $(LIB_OBJ:.o=.d) $(TEST_OBJ:.o=.d)
+-include $(LIB_OBJ:.o=.d) $(TEST_OBJ:.o=.d) $(BUILD)/tests/alloc_*.d
