@@ -96,9 +96,9 @@ that suffix.
 | Q11 | VERIFIED | `ok 60` to `ok 65`, `RESULT: PASS checks=40177 failures=0` |
 | Q12 | NOT RUN | `include/aln.h:11: syntax error before 'constexpr'`; `PARSING ERROR`; see `docs/formal.md` |
 | Q13 | VERIFIED | differential fuzz ran: `tables=1000 mutations=1000 table_mismatches=0 false_accepts=0 strict_only=94`; see `docs/differential.md` |
-| Q14 | NOT RUN | allocation failure test is Task 34 |
-| Q15 | NOT RUN | performance gate is Task 35 |
-| Q16 | NOT RUN | conformance report is Task 36 |
+| Q14 | VERIFIED | `make alloc-test` prints `RESULT: PASS checks=9 failures=0` |
+| Q15 | VERIFIED | `python3 scripts/perf_gate.py bench/baseline.json build/bench-current.json` prints `RESULT: PASS perf=within-budget` |
+| Q16 | VERIFIED | `bash scripts/conformance.sh` prints `RESULT: PASS checks=16 failures=0`; `docs/conformance.md` has 16 PASS rows and one NOT RUN row |
 
 ## Fixture hashes
 
@@ -122,3 +122,15 @@ Observed with `sha256sum tests/fixtures/*`:
 listed file. This includes `README.md`, `docs/c23-matrix.md`, `docs/formal.md`,
 `docs/format.md`, `docs/optimisation.md`, `docs/performance.md`, every `src/*.c`
 file and `include/aln.h`.
+
+## Phase 10 closeout
+
+| Check | Command | Observed |
+|---|---|---|
+| Allocation failures | `make alloc-test` | `RESULT: PASS checks=9 failures=0` |
+| Perf gate pass | `python3 scripts/perf_gate.py bench/baseline.json build/bench-current.json` | `RESULT: PASS perf=within-budget` |
+| Perf gate fail | `python3 scripts/perf_gate.py bench/baseline.json build/bench-slow.json` | `RESULT: FAIL perf=budget-exceeded`, exit 1 |
+| Conformance | `bash scripts/conformance.sh` | `RESULT: PASS checks=16 failures=0` |
+| Full gate | `make gate` | `RESULT: PASS formal=not-run` |
+
+Q12 remains `NOT RUN`. CBMC 6.11.0 cannot parse C23 `static constexpr`.
