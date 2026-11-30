@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <time.h>
 
 #define CLI_VERSION "arrowlane-c23 0.1.0"
@@ -44,6 +45,14 @@ static bool parse_lane(const char *text, enum aln_lane *out) {
 
 static double round4(double value) {
     return (double)(long long)(value * 10000.0 + 0.5) / 10000.0;
+}
+
+static long peak_rss_kb(void) {
+    struct rusage usage = {0};
+    if (getrusage(RUSAGE_SELF, &usage) != 0) {
+        return 0;
+    }
+    return (long)usage.ru_maxrss;
 }
 
 static int usage(void) {
@@ -664,6 +673,7 @@ static int bench_command(int argc, char **argv) {
     double encode[3][100] = {{0}};
     double decode[3][100] = {{0}};
     size_t wire_bytes[3] = {0};
+    long peak_rss[3] = {0};
     for (size_t lane_index = 0; lane_index < 3 && status == ALN_OK; ++lane_index) {
         struct aln_buf warm = {0};
         status = aln_pack(&fixture.table, lanes[lane_index], 3, &warm);
@@ -694,6 +704,7 @@ static int bench_command(int argc, char **argv) {
             }
             aln_buf_free(&frame);
         }
+        peak_rss[lane_index] = peak_rss_kb();
     }
     if (status == ALN_OK) {
         if (as_json) {
@@ -716,7 +727,8 @@ static int bench_command(int argc, char **argv) {
                     }
                     printf("%.6f", decode[lane_index][repeat]);
                 }
-                printf("],\"wire_bytes\":%zu}", wire_bytes[lane_index]);
+                printf("],\"wire_bytes\":%zu,\"peak_rss_kb\":%ld}", wire_bytes[lane_index],
+                       peak_rss[lane_index]);
             }
             printf("}}\n");
         } else {
