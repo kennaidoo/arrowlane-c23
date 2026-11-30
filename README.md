@@ -32,8 +32,9 @@ make gate
 
 `make test` runs the unit, property and deterministic fuzz tests. `make gate`
 runs the full proof: clean build, unit tests, ASan and UBSan, deterministic
-fuzz, the wire, schema, IPC body and selector interop checks, the CLI test and
-the shared memory round trip.
+fuzz, the wire, schema, IPC body and selector interop checks, the CLI test, the
+shared memory round trip, allocation failure injection, the performance gate
+and the conformance report.
 
 ## Measured facts
 
@@ -43,7 +44,7 @@ the shared memory round trip.
 | Golden JSON payload | 606 bytes |
 | Golden payload CRC32 | `0xCA8AB4F0` |
 | Selector parity cases | 388 |
-| `make test` checks | 40,168 |
+| `make test` checks | 40,177 |
 | Golden payload SHA-256 | `4d0de5db74e8693d12fa14a7ed38f78cc6440232f94adb847c55143d254cc1b8` |
 
 The IPC schema message is schema-equal to pyarrow, not byte-identical. The C
