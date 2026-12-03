@@ -46,7 +46,7 @@ check_fixture() {
     fi
 }
 
-REFERENCE=~/projects/personal-projects/arrowlane
+REFERENCE="${ARROWLANE_REF:-$(cd .. && pwd)/arrowlane}"
 PY_CMD="uv run --project $REFERENCE python"
 PY=(uv run --project "$REFERENCE" python)
 ARROWLANE_SRC="${ARROWLANE_SRC:-$REFERENCE/src}"

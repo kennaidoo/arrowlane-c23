@@ -10,9 +10,10 @@ make asan-test
 make clean
 make
 
-ARROWLANE_SRC=~/projects/personal-projects/arrowlane/src
+REFERENCE="${ARROWLANE_REF:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/../arrowlane}"
+ARROWLANE_SRC="${ARROWLANE_SRC:-$REFERENCE/src}"
 export ARROWLANE_SRC
-PY="uv run --project ~/projects/personal-projects/arrowlane python"
+PY="uv run --project $REFERENCE python"
 
 $PY interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd
 $PY interop/check_schema.py --exe build/aln

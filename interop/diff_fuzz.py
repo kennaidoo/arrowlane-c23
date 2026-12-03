@@ -36,7 +36,7 @@ from pathlib import Path
 import pyarrow as pa
 
 SRC = os.environ.get(
-    "ARROWLANE_SRC", "~/projects/personal-projects/arrowlane/src"
+    "ARROWLANE_SRC", str(Path(__file__).resolve().parents[2] / "arrowlane" / "src")
 )
 sys.path.insert(0, SRC)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
