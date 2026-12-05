@@ -63,13 +63,13 @@ measured inside the 1 percent noise band, so neither was kept.
 ## Gate
 
 The committed baseline is `bench/baseline.json`, recorded on this host on
-2026-11-30 with:
+2026-12-05 with:
 
 ```bash
 ./build/aln bench --rows 200000 --repeats 5 --json
 ```
 
-The table above records the 2026-11-26 measurement. The gate uses the committed
+The table above records the 2026-12-05 measurement. The gate uses the committed
 JSON, which is the authority.
 
 The gate compares a fresh run with the baseline:

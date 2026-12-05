@@ -83,7 +83,7 @@ floor were measured. The candidate list is defective:
 - C4 is hidden by fast lane noise.
 - The measured hot path, `aln_format_double`, is missing.
 
-The byte guard is `make test` (20,167 checks, goldens and digests) plus the CLI
+The byte guard is `make test` (40,177 checks, goldens and digests) plus the CLI
 payload hash. `scripts/ratio.py` compares times only; it cannot prove bytes.
 
 The next optimisation round must target `aln_format_double` and use a stable
