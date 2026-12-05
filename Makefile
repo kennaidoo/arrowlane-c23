@@ -61,3 +61,8 @@ clean:
 	rm -rf $(BUILD)
 
 -include $(LIB_OBJ:.o=.d) $(TEST_OBJ:.o=.d) $(BUILD)/tests/alloc_*.d
+
+.PHONY: conformance-check
+
+conformance-check: all
+	@bash scripts/conformance_check.sh
