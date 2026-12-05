@@ -23,11 +23,11 @@ This report covers the interop, allocation, performance and fixture checks.
 |---|---|---|---|
 | unit tests | `make test` | `RESULT: PASS checks=40177 failures=0` | PASS |
 | allocation failures | `make alloc-test` | `RESULT: PASS checks=9 failures=0` | PASS |
-| wire interop | `uv run --project ~/Projects/personal-projects/arrowlane python interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd` | `OK: 500 rows, 3 lanes, both directions, values and schema identical` | PASS |
-| schema interop | `uv run --project ~/Projects/personal-projects/arrowlane python interop/check_schema.py --exe build/aln` | `OK: 8 fields, schema equal` | PASS |
-| ipc body | `uv run --project ~/Projects/personal-projects/arrowlane python interop/check_ipc_body.py --exe build/aln` | `18 of 18 buffers identical` | PASS |
-| selector parity | `uv run --project ~/Projects/personal-projects/arrowlane python interop/check_select.py --exe build/aln` | `OK: 388 cases, lane, reason, ms, bytes, scores and rejected identical` | PASS |
-| differential fuzz | `uv run --project ~/Projects/personal-projects/arrowlane python interop/diff_fuzz.py --exe build/aln` | `RESULT: PASS strict_only=94` | PASS |
+| wire interop | `uv run --project ../arrowlane python interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd` | `OK: 500 rows, 3 lanes, both directions, values and schema identical` | PASS |
+| schema interop | `uv run --project ../arrowlane python interop/check_schema.py --exe build/aln` | `OK: 8 fields, schema equal` | PASS |
+| ipc body | `uv run --project ../arrowlane python interop/check_ipc_body.py --exe build/aln` | `18 of 18 buffers identical` | PASS |
+| selector parity | `uv run --project ../arrowlane python interop/check_select.py --exe build/aln` | `OK: 388 cases, lane, reason, ms, bytes, scores and rejected identical` | PASS |
+| differential fuzz | `uv run --project ../arrowlane python interop/diff_fuzz.py --exe build/aln` | `RESULT: PASS strict_only=94` | PASS |
 | cli | `bash tests/test_cli.sh` | `RESULT: PASS cli` | PASS |
 | shm round trip | `./build/aln shm-roundtrip --rows 500` | `RESULT: PASS shm rows=500` | PASS |
 | performance gate | `python3 scripts/perf_gate.py bench/baseline.json build/bench-current.json` | `RESULT: PASS perf=within-budget` | PASS |

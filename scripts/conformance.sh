@@ -47,7 +47,10 @@ check_fixture() {
 }
 
 REFERENCE="${ARROWLANE_REF:-$(cd .. && pwd)/arrowlane}"
-PY_CMD="uv run --project $REFERENCE python"
+# The report is published, so it must not carry this machine's layout. Display a
+# path relative to the repository root; execute with the absolute reference.
+REF_DISPLAY="$(realpath --relative-to="$PWD" "$REFERENCE" 2>/dev/null || printf '%s' "$REFERENCE")"
+PY_CMD="uv run --project $REF_DISPLAY python"
 PY=(uv run --project "$REFERENCE" python)
 ARROWLANE_SRC="${ARROWLANE_SRC:-$REFERENCE/src}"
 export ARROWLANE_SRC

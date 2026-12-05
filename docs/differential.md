@@ -14,8 +14,8 @@
 ## Command
 
 ```text
-ARROWLANE_SRC=~/projects/personal-projects/arrowlane/src \
-uv run --project ~/projects/personal-projects/arrowlane \
+ARROWLANE_SRC=../arrowlane/src \
+uv run --project ../arrowlane \
 python interop/diff_fuzz.py --exe build/aln
 ```
 
@@ -89,7 +89,7 @@ not performed.
 ## Stub run
 
 ```text
-uv run --project ~/projects/personal-projects/arrowlane \
+uv run --project ../arrowlane \
 python interop/diff_fuzz.py --exe /bin/true --cases 5
 tables=0 mutations=0 table_mismatches=5 false_accepts=0 strict_only=0
   case 0 lane json: C exit 0 with no JSON report
