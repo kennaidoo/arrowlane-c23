@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: build and test
+    runs-on: ubuntu-24.04
+    # The tests use #embed. gcc 14 does not implement it and rejects the build,
+    # so pin the toolchain to an image that has gcc 15.
+    container:
+      image: gcc:15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends libzstd-dev
+      - name: Build
+        run: make
+      - name: Unit, property and deterministic fuzz tests
+        run: make test
+      - name: Allocation failure injection
+        run: make alloc-test
+      - name: Deterministic fuzz
+        run: make fuzz-deterministic
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: make asan-test
+
+  interop:
+    name: interop against the reference
+    runs-on: ubuntu-24.04
+    container:
+      image: gcc:15
+    env:
+      # Pinned to a reviewed commit, not to a moving branch.
+      REFERENCE_SHA: c364a764aa8bd46476789b2aff41ffc708acce92
+      ARROWLANE_SRC: ${{ github.workspace }}/../arrowlane/src
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends libzstd-dev git python3 python3-pip
+          pip install --break-system-packages uv
+      - name: Check out the reference at the pinned commit
+        run: |
+          git clone https://github.com/kennaidoo/arrowlane ../arrowlane
+          git -C ../arrowlane checkout "$REFERENCE_SHA"
+      - name: Build
+        run: make
+      - name: Reference interop and differential fuzz
+        run: |
+          PY="uv run --project ../arrowlane python"
+          $PY interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd
+          $PY interop/check_schema.py --exe build/aln
+          $PY interop/check_ipc_body.py --exe build/aln
+          $PY interop/check_select.py --exe build/aln
+          $PY interop/diff_fuzz.py --exe build/aln

@@ -1,0 +1,75 @@
+# Contributing
+
+## Build
+
+```bash
+make
+```
+
+The build needs gcc 15 or later, or clang 19 or later, and `libzstd`. The code
+is ISO C23: the makefile passes `-std=c23` and `-Werror`. The tests use
+`#embed`, which gcc 14 does not implement, so an older compiler fails the build
+with `invalid preprocessing directive #embed`. That failure is intended.
+
+## Test
+
+```bash
+make test          # unit, property and deterministic fuzz tests
+make alloc-test    # allocation failure injection
+make gate          # the full proof, see below
+make coverage      # gcov meter with a 70 percent floor
+```
+
+`make gate` runs a clean build, the unit tests, AddressSanitizer and
+UndefinedBehaviorSanitizer, the deterministic fuzz loop, the CLI test, the
+shared memory round trip, the performance gate against `bench/baseline.json`,
+and the conformance report.
+
+The interop stage compares this implementation against the Arrowlane reference
+implementation. That stage needs a sibling checkout:
+
+```bash
+git clone https://github.com/kennaidoo/arrowlane ../arrowlane
+```
+
+Set `ARROWLANE_REF` to use a checkout at another path. When the sibling is
+absent, the interop stage prints `RESULT: SKIP reference-interop
+reason=no-reference` and the rest of the gate still runs. A present reference
+that fails still fails the gate.
+
+`make conformance-check` regenerates the conformance report into `build/` and
+compares it with `docs/conformance.md`. The report records the host it ran on,
+so this check is meaningful on the recording host and skips elsewhere.
+
+## Code rules
+
+- ISO C23 only. No GNU extensions. `-Wpedantic` is on and it is an error.
+- Every public function returns a typed status. No `exit`, no `abort`, and no
+  global error variable in library code.
+- One owner per allocation. Every free is idempotent.
+- Validate a declared length against its cap before you use it.
+- The library does not set process-wide allocator policy. No `mallopt`, no
+  `M_MMAP_THRESHOLD`.
+- A change to a hot path lands only with a measured median win of at least
+  10 percent, measured in the same round as the change.
+
+## Performance baseline
+
+`bench/baseline.json` is re-recorded only when the host or the toolchain
+changes. Do not re-record it to make a red gate green after a code change.
+Prove the cause first.
+
+## Commits
+
+- One logical change per commit.
+- The message says what changed and why, in the imperative mood.
+- Run `make test` before you commit. Run `make gate` before you open a pull
+  request.
+- Do not use the em dash character in code, comments or documentation.
+
+## Pull requests
+
+- Keep a pull request focused on one change.
+- State the commands you ran and their result.
+- A behaviour change needs a test. A documentation, comment or formatting
+  change does not.

@@ -36,11 +36,14 @@ make coverage
 runs the full proof: clean build, unit tests, ASan and UBSan, deterministic
 fuzz, the wire, schema, IPC body and selector interop checks, the CLI test, the
 shared memory round trip, allocation failure injection, the performance gate
-and the conformance report.
+and the conformance report. The interop checks need the sibling `arrowlane`
+checkout; without it the gate prints `RESULT: SKIP reference-interop` and runs
+every other stage.
 
-`make conformance-check` regenerates the conformance report into `build/` and fails when it
-differs from `docs/conformance.md`. It prints `RESULT: SKIP` when the sibling `arrowlane`
-checkout is absent. `make coverage` rebuilds with gcov, runs the suite, and prints one aggregate
+`make conformance-check` regenerates the conformance report into `build/` and compares it
+with `docs/conformance.md`. It prints `RESULT: SKIP` with a reason when the sibling `arrowlane`
+checkout is absent, a required tool is missing, or the recorded report came from another
+host. `make coverage` rebuilds with gcov, runs the suite, and prints one aggregate
 line; it fails below 70 percent and it discards the current build.
 
 ## Measured facts
@@ -73,3 +76,8 @@ the flatbuffer layout, not the schema fields.
 Apache License 2.0. See `LICENSE` and `NOTICE`.
 
 `NOTICE` records reused/adapted files and keeps required third-party license text.
+
+## Contributing
+
+Build, test and code rules are in `CONTRIBUTING.md`. Report a vulnerability
+through the private route in `SECURITY.md`, not in a public issue.
