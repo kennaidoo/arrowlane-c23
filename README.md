@@ -68,6 +68,8 @@ the flatbuffer layout, not the schema fields.
 - `tools/`: the CBMC harness.
 - `docs/`: format, performance, optimisation and formal notes.
 
-## Licence
+## License
 
-See `NOTICE`. The reused MIT files carry the full MIT licence text there.
+Apache License 2.0. See `LICENSE` and `NOTICE`.
+
+`NOTICE` records reused/adapted files and keeps required third-party license text.

@@ -1,48 +1,58 @@
-arrowlane-c23 NOTICE
+arrowlane-c23
+Copyright 2026 Kennedy Naidoo
 
-This product includes software developed by Kennedy Naidoo.
+This product is licensed under the Apache License, Version 2.0.
+See LICENSE for the full license text.
+
+Third-party and reused material
+-------------------------------
 
 arrowlane-cpp (Apache License 2.0)
-----------------------------------
-The following files are adapted from the arrowlane-cpp project:
-  interop/canonical.py
-  interop/check_select.py
-  interop/check_wire.py
-Copyright (c) 2026 Kennedy Naidoo.
-Licensed under the Apache License, Version 2.0.
-You may obtain a copy of the License at
-  https://www.apache.org/licenses/LICENSE-2.0
+  Adapted files:
+    interop/canonical.py
+    interop/check_select.py
+    interop/check_wire.py
+  Copied fixture files:
+    tests/fixtures/fixture3.ipc
+  Copyright 2026 Kennedy Naidoo.
+  Source: https://github.com/kennaidoo/arrowlane-cpp
 
 arrowlane-c-for-asm (MIT License)
----------------------------------
-The following source files are reused from the arrowlane-c-for-asm project:
-  src/aln_crc32.c
-  src/aln_base64.c
-  src/aln_format.c
+  Reused source files:
+    src/aln_crc32.c
+    src/aln_base64.c
+    src/aln_format.c
+  Copied fixture files:
+    tests/fixtures/golden3.frame
+    tests/fixtures/golden3.payload
+    tests/fixtures/golden3.schema
+    tests/fixtures/float_corpus.txt
+    tests/fixtures/string_corpus.txt
+  Copyright (c) 2026 Kennedy Naidoo
+  Source: https://github.com/kennaidoo/arrowlane-c-for-asm
 
-The following fixture files are copied from the arrowlane-c-for-asm project:
-  tests/fixtures/golden3.frame
-  tests/fixtures/golden3.payload
-  tests/fixtures/golden3.schema
+  MIT License
 
-MIT License
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
 
-Copyright (c) 2026 Kennedy Naidoo
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Build and test dependencies
+---------------------------
+  libzstd (zstd) may be linked at build/test time on systems where it is
+  installed. zstd is developed by Meta Platforms, Inc. and affiliates and is
+  distributed under the BSD license by its upstream project.
