@@ -12,14 +12,21 @@ make
 
 make conformance-check
 REFERENCE="${ARROWLANE_REF:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/../arrowlane}"
-ARROWLANE_SRC="${ARROWLANE_SRC:-$REFERENCE/src}"
-export ARROWLANE_SRC
-PY="uv run --project $REFERENCE python"
-
-$PY interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd
-$PY interop/check_schema.py --exe build/aln
-$PY interop/check_ipc_body.py --exe build/aln
-$PY interop/check_select.py --exe build/aln
+# The reference interop needs a sibling checkout of arrowlane. A public clone has
+# none, so skip it there and say so. A present reference still fails the gate.
+ref_state=skipped
+if [ -d "$REFERENCE/src" ]; then
+    ref_state=checked
+    ARROWLANE_SRC="${ARROWLANE_SRC:-$REFERENCE/src}"
+    export ARROWLANE_SRC
+    PY="uv run --project $REFERENCE python"
+    $PY interop/check_wire.py --exe build/aln --lanes json,ipc,ipc-zstd
+    $PY interop/check_schema.py --exe build/aln
+    $PY interop/check_ipc_body.py --exe build/aln
+    $PY interop/check_select.py --exe build/aln
+else
+    echo "RESULT: SKIP reference-interop reason=no-reference path=$REFERENCE"
+fi
 bash tests/test_cli.sh
 ./build/aln shm-roundtrip --rows 500
 
@@ -71,6 +78,10 @@ if [ "$docker_ok" -eq 1 ]; then
     fi
 fi
 
-bash scripts/conformance.sh
+if [ "$ref_state" = checked ]; then
+    bash scripts/conformance.sh
+else
+    echo "RESULT: SKIP conformance-report reason=no-reference"
+fi
 
-echo "RESULT: PASS formal=${formal}"
+echo "RESULT: PASS formal=${formal} reference=${ref_state}"
