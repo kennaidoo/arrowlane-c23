@@ -28,6 +28,8 @@ shipped path.
 make
 make test
 make gate
+make conformance-check
+make coverage
 ```
 
 `make test` runs the unit, property and deterministic fuzz tests. `make gate`
@@ -35,6 +37,11 @@ runs the full proof: clean build, unit tests, ASan and UBSan, deterministic
 fuzz, the wire, schema, IPC body and selector interop checks, the CLI test, the
 shared memory round trip, allocation failure injection, the performance gate
 and the conformance report.
+
+`make conformance-check` regenerates the conformance report into `build/` and fails when it
+differs from `docs/conformance.md`. It prints `RESULT: SKIP` when the sibling `arrowlane`
+checkout is absent. `make coverage` rebuilds with gcov, runs the suite, and prints one aggregate
+line; it fails below 70 percent and it discards the current build.
 
 ## Measured facts
 
