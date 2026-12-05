@@ -104,7 +104,7 @@ import argparse
 import re
 from pathlib import Path
 
-PLAN = Path("~/Work/.hermes/plans/2026-11-25_221437-arrowlane-c23-linux.md")
+PLAN = Path.home() / "Work/.hermes/plans/2026-11-25_221437-arrowlane-c23-linux.md"
 
 
 def section(text: str, heading: str) -> str:

@@ -5438,7 +5438,7 @@ from pathlib import Path
 
 import pyarrow as pa
 
-SRC = "~/projects/personal-projects/arrowlane/src"
+SRC = str(Path.home() / "projects/personal-projects/arrowlane/src")
 sys.path.insert(0, SRC)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
