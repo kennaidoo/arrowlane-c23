@@ -95,3 +95,18 @@ aggregate line with a 70 percent floor. It measured 74.25 percent, 2,633 of
 counts only rows for files under `src/`; gcov also prints a grand-total row that would
 otherwise double the counts. A `-O0` build with `--coverage` fails under `_FORTIFY_SOURCE` with
 `-Werror=cpp`, so the target pins `-O1`.
+
+## Rejected remedies
+
+These were measured and rejected. Do not repeat them.
+
+- A `mallopt`, `M_MMAP_THRESHOLD` or `M_TRIM_THRESHOLD` call in the library. A library must not
+  set process-global allocator policy. Measured slower: `mmap_threshold=134217728` gave 14.4 ms
+  and `trim_threshold=268435456` gave 18.3 ms.
+- Reusing one static body buffer across calls. It improves the bench loop only, gives a one-shot
+  process nothing, and invalidates the baseline.
+- An exact size pre-reserve for the IPC body. It measured 13.76 ms against a 13.70 ms control,
+  inside the noise band.
+- A fixed size pre-reserve for `body`. It wins at one size and loses at another. The right size
+  depends on the row count, and a 32 MiB reserve measured worse than no change.
+- A frame pre-reserve in `aln_lanes.c`. It measured 17.75 to 17.80 ms, worse than the control.
