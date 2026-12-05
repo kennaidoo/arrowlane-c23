@@ -104,7 +104,7 @@ not crash.
 
 The gate's `18 of 18 buffers identical` and `table equal True` compare
 record-batch buffers and decoded values. They are not a whole-stream byte
-identity claim. `tests/fixtures/golden3.ipc` is 1,216 bytes. No byte-identity
+identity claim. `tests/fixtures/fixture3.ipc` is 1,216 bytes. No byte-identity
 claim is made for the C IPC stream.
 
 ## Deviations from the plan

@@ -111,7 +111,6 @@ Observed with `sha256sum tests/fixtures/*`:
 | `golden3.schema` | 640 | `0024b8cd13d321ddb22799756400195e37846fbfdeb04234cd4bdf805ed67759` | same | yes |
 | `float_corpus.txt` | 177,180 | `20c69a7fed0dc069ec85f095723b8dfe6a3ac201fda137e95b0f8d5398af9de2` | same | yes |
 | `string_corpus.txt` | 1,821 | `f18fd5c8b65f96dc28db345a03feb4763afa9d7505bf230bfa71da8c25e1225d` | same | yes |
-| `golden3.ipc` | 1,216 | `71ac4f8efc850adea379b7e370854e35c038275562a0f6a7a439233d8fe3e520` | same stream hash | yes |
 | `fixture3.ipc` | 1,216 | `71ac4f8efc850adea379b7e370854e35c038275562a0f6a7a439233d8fe3e520` | same stream hash | yes |
 | `digests_3.txt` | | `e56672e6df134de733acadcc48f913bbba34432f1afae65ae240376c101b4030` | generated | n/a |
 | `digests_500.txt` | | `ad5737429db00f445415e43d24790e38fe3b330b5872b55fb7b4490978e43681` | generated | n/a |
