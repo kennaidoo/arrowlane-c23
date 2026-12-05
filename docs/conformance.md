@@ -9,10 +9,10 @@ This report covers the interop, allocation, performance and fixture checks.
 
 | Item | Value |
 |---|---|
-| Kernel | `7.2.15-4-omarchy` |
+| Kernel | `7.3.6-11-omarchy` |
 | gcc | `gcc (GCC) 16.2.1 20260810` |
-| clang | `clang version 23.1.3` |
-| libzstd | `1.5.7` |
+| clang | `clang version 23.1.5` |
+| libzstd | `1.6.0` |
 | python3 | `Python 3.14.9` |
 | pyarrow | `26.0.0` |
 | reference arrowlane | `0.4.0` |
