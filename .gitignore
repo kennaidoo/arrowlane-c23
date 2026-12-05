@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 .hermes/
 docs/crash-*.md
+*.gcov
+*.gcda
+*.gcno

@@ -88,3 +88,10 @@ payload hash. `scripts/ratio.py` compares times only; it cannot prove bytes.
 
 The next optimisation round must target `aln_format_double` and use a stable
 fast lane measurement.
+
+Coverage: `make coverage` rebuilds with gcov instrumentation, runs the suite, and prints one
+aggregate line with a 70 percent floor. It measured 74.25 percent, 2,633 of
+3,546 lines under `src/`. It begins with `make clean`, so it discards the current build, and it
+counts only rows for files under `src/`; gcov also prints a grand-total row that would
+otherwise double the counts. A `-O0` build with `--coverage` fails under `_FORTIFY_SOURCE` with
+`-Werror=cpp`, so the target pins `-O1`.

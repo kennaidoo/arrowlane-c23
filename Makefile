@@ -66,3 +66,13 @@ clean:
 
 conformance-check: all
 	@bash scripts/conformance_check.sh
+
+.PHONY: coverage
+
+coverage:
+	@$(MAKE) --no-print-directory clean
+	@$(MAKE) --no-print-directory OPT="-O1 -g --coverage" LDFLAGS="-pie --coverage"
+	@$(MAKE) --no-print-directory OPT="-O1 -g --coverage" LDFLAGS="-pie --coverage" test
+	@mkdir -p $(BUILD)/coverage
+	@cd $(BUILD)/coverage && gcov -o ../src ../../src/*.c 2>/dev/null > full.txt
+	@python3 scripts/coverage_total.py $(BUILD)/coverage/full.txt
