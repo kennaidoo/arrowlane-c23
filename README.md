@@ -46,6 +46,30 @@ checkout is absent, a required tool is missing, or the recorded report came from
 host. `make coverage` rebuilds with gcov, runs the suite, and prints one aggregate
 line; it fails below 70 percent and it discards the current build.
 
+## Install
+
+```bash
+make lib
+make install DESTDIR=/tmp/stage PREFIX=/usr
+```
+
+Installs `libaln.a`, `include/aln.h`, the `aln` binary and a pkg-config file
+named `arrowlane-c23`. Link with `-laln -lzstd -pthread`.
+
+## Environment
+
+| Variable | Default | Effect |
+|---|---|---|
+| `ARROWLANE_SHM_DIR` | `/dev/shm` | Directory the `shm` lane creates its segments in. It must already exist. |
+| `ARROWLANE_REF` | `../arrowlane` | Reference checkout used by the interop checks and the conformance check. |
+
+## Known limits
+
+The `shm` lane writes under `ARROWLANE_SHM_DIR` and does not create that
+directory. A default container mounts `/dev/shm` with 64 MiB, measured, so a
+large run there fails once the segment exceeds it. The declared caps are 512 MiB
+payload and 1 GiB uncompressed.
+
 ## Measured facts
 
 | Fact | Value |
