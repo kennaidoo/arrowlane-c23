@@ -1,0 +1,28 @@
+# clang-tidy is advisory for this repository, not a commit gate.
+#
+# Why the check list is narrow and the run is not wired into scripts/lint.sh:
+#   - 183 findings on the current tree, 119 of them bugprone-signed-bitwise in the
+#     CRC and hex hot paths. Fixing signedness there is a code change to a hot
+#     path, which this project lands only with a measured median win of 10 percent.
+#   - Even the conservative clang-analyzer subset reports 5 findings.
+# A broad check list would either block every commit or force a suppression list
+# long enough to hide the two findings that matter.
+#
+# Known findings worth a hand triage, independent of any lint policy:
+#   src/aln_format.c:123  core.uninitialized.Assign
+#   src/aln_cli.c:369     core.NullPointerArithm on header_offset
+#   src/aln_cli.c:84      unix.Stream, read at EOF and indeterminate position
+#   include/aln.h:130     optin.performance.Padding, 11 padding bytes in aln_column
+# One bugprone-not-null-terminated-result and one
+# bugprone-unchecked-string-to-number-conversion also appear.
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  bugprone-not-null-terminated-result,
+  bugprone-unchecked-string-to-number-conversion,
+  bugprone-inc-dec-in-conditions,
+  bugprone-branch-clone
+
+HeaderFilterRegex: '^.*/(src|include)/'
+FormatStyle: file

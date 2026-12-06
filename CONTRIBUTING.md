@@ -16,6 +16,7 @@ with `invalid preprocessing directive #embed`. That failure is intended.
 ```bash
 make test          # unit, property and deterministic fuzz tests
 make alloc-test    # allocation failure injection
+make lint          # every lint and hygiene rule
 make gate          # the full proof, see below
 make coverage      # gcov meter with a 70 percent floor
 ```
@@ -52,6 +53,57 @@ so this check is meaningful on the recording host and skips elsewhere.
   `M_MMAP_THRESHOLD`.
 - A change to a hot path lands only with a measured median win of at least
   10 percent, measured in the same round as the change.
+
+## Lint rules and the pre-commit hook
+
+Enable the hook once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook runs `scripts/lint.sh --staged`, so it checks only the files you are
+committing. `make lint` runs the same rules over the whole tree.
+
+What the gate enforces:
+
+| Rule | Tool | Scope |
+|---|---|---|
+| C formatting | `git clang-format --diff` | Changed lines only |
+| Python lint and format | `ruff check`, `ruff format --check` | Every `.py` file |
+| Shell | `shellcheck -x -S warning` | Every `.sh` file |
+| YAML | `yamllint` | Workflows |
+| No CRLF, no trailing whitespace, final newline present | `scripts/lint.sh` | Every text file |
+| No em dash character | `scripts/lint.sh` | Every text file |
+
+C formatting is a **changed-lines ratchet**. The tree predates `.clang-format`
+by about 1,350 lines, most of it inside hot loops, so a whole-file reformat is
+not allowed. Format the lines you touch:
+
+```bash
+git clang-format          # working tree
+git clang-format --staged # the index
+```
+
+A missing tool prints `SKIP` and does not fail the run, so a fresh clone is
+never blocked. Install the tools with:
+
+```bash
+uv tool install ruff
+uv tool install yamllint
+```
+
+`shellcheck` and `git-clang-format` come from the distribution packages
+`shellcheck` and `clang-format`.
+
+`clang-tidy` is **advisory, not gating**. The current tree reports 183 findings,
+dominated by 119 `bugprone-signed-bitwise` inside the CRC and hex hot paths, and
+5 findings remain even with the narrow `clang-analyzer` subset. Fixing them is a
+code change to a hot path and needs the measured win above. Run it by hand:
+
+```bash
+clang-tidy src/aln_crc32.c -- -std=c23 -Iinclude -D_GNU_SOURCE
+```
 
 ## Performance baseline
 

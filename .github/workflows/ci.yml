@@ -9,6 +9,24 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends shellcheck clang-format
+          pip install --break-system-packages uv
+          uv tool install ruff==0.17.6
+          uv tool install yamllint==1.38.0
+      - name: Run every lint rule
+        run: make lint
+
   build-test:
     name: build and test
     runs-on: ubuntu-24.04
