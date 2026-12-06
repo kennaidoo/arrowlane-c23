@@ -71,7 +71,7 @@ static size_t format_double_c(char *out, size_t cap, double value) {
     if (negative) {
         ++cursor;
     }
-    char digits[24];
+    char digits[24] = {'0'};
     int count = 0;
     for (; *cursor != 'e' && *cursor != '\0'; ++cursor) {
         if (*cursor >= '0' && *cursor <= '9' && count < (int)sizeof digits) {
