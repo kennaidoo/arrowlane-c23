@@ -60,6 +60,27 @@ asan-test: clean test
 clean:
 	rm -rf $(BUILD)
 
+AR := ar
+PREFIX ?= /usr/local
+VERSION := 0.4.0
+
+.PHONY: lib
+
+lib: $(BUILD)/libaln.a
+
+$(BUILD)/libaln.a: $(LIB_OBJ)
+	$(AR) rcs $@ $^
+	@echo "built $@"
+
+.PHONY: install
+
+install: all lib
+	install -d $(DESTDIR)$(PREFIX)/lib/pkgconfig $(DESTDIR)$(PREFIX)/include $(DESTDIR)$(PREFIX)/bin
+	install -m 644 $(BUILD)/libaln.a $(DESTDIR)$(PREFIX)/lib/libaln.a
+	install -m 644 include/aln.h $(DESTDIR)$(PREFIX)/include/aln.h
+	install -m 755 $(BUILD)/aln $(DESTDIR)$(PREFIX)/bin/aln
+	sed -e 's|@PREFIX@|$(PREFIX)|g' -e 's|@VERSION@|$(VERSION)|g' aln.pc.in > $(DESTDIR)$(PREFIX)/lib/pkgconfig/arrowlane-c23.pc
+
 -include $(LIB_OBJ:.o=.d) $(TEST_OBJ:.o=.d) $(BUILD)/tests/alloc_*.d
 
 .PHONY: conformance-check

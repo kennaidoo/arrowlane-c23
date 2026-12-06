@@ -1,0 +1,11 @@
+prefix=@PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: arrowlane-c23
+Description: ISO C23 implementation of the Arrowlane wire format
+Version: @VERSION@
+Libs: -L${libdir} -laln
+Libs.private: -lzstd -pthread
+Cflags: -I${includedir}
