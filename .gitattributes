@@ -1,0 +1,19 @@
+# Normalise line endings in the repository, not on one developer's machine.
+* text=auto eol=lf
+
+# Fixtures are hash verified by scripts/conformance.sh and by the tests. Any
+# end of line conversion changes a hash, so they are excluded from all
+# normalisation. golden3.schema has no line terminator by design, and
+# string_corpus.txt is binary data despite the .txt suffix.
+tests/fixtures/** -text
+
+# A makefile recipe requires a real tab. Do not let a normaliser touch one.
+Makefile text eol=lf
+*.mk text eol=lf
+
+*.sh   text eol=lf
+*.c    text eol=lf
+*.h    text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
