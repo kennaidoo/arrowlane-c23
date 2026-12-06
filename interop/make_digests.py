@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write one line per column: name, tab, CRC32 of the canonical bytes."""
 
 from __future__ import annotations
@@ -9,8 +8,8 @@ from pathlib import Path
 import pyarrow as pa
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from canonical import column_crc32  # noqa: E402
-from fixture import fixture_table  # noqa: E402
+from canonical import column_crc32
+from fixture import fixture_table
 
 
 def write(rows: int, path: Path) -> None:

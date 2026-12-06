@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Report the candidate over baseline ratio per lane and phase."""
 
 from __future__ import annotations

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Selector parity check against the Python reference.
 
 Runs a grid of workloads through `python -m arrowlane.select` and through the
@@ -24,8 +23,8 @@ if not src:
     sys.exit("error: set ARROWLANE_SRC to the arrowlane reference src directory")
 sys.path.insert(0, src)
 
-from arrowlane.costmodel import load_default  # noqa: E402
-from arrowlane.select import Workload, select_plan  # noqa: E402
+from arrowlane.costmodel import load_default
+from arrowlane.select import Workload, select_plan
 
 ROWS = (0, 1, 100, 500, 1000, 200_000, 1_000_000)
 BYTES = (0, 64, 1_000, 100_000, 13_380_000, 100_000_000)

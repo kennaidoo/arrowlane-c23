@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Performance and memory gate for the arrowlane bench output."""
 
 from __future__ import annotations

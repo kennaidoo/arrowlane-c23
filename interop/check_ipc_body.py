@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compare the body of an Arrow IPC stream with pyarrow's own buffers."""
 
 from __future__ import annotations
@@ -11,9 +10,8 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fixture import fixture_table  # noqa: E402
-
-import pyarrow as pa  # noqa: E402
+import pyarrow as pa
+from fixture import fixture_table
 
 
 def u8(b, o):

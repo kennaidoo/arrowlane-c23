@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Cross-language wire compatibility check.
 
 Writes a frame with the Python package, reads it with the C binary, then
@@ -20,14 +19,14 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from canonical import column_crc32  # noqa: E402
-from fixture import fixture_table  # noqa: E402
+from canonical import column_crc32
+from fixture import fixture_table
 
 _src = os.environ.get("ARROWLANE_SRC")
 if not _src:
     sys.exit("error: set ARROWLANE_SRC to the arrowlane reference src directory")
 sys.path.insert(0, _src)
-import arrowlane  # noqa: E402
+import arrowlane
 
 
 def run(exe: Path, args: list[str]) -> bytes:

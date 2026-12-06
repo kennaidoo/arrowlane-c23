@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Differential fuzz: the C binary against the Python reference.
 
 Part 1: build random tables with pyarrow, encode with the reference, and require
@@ -41,8 +40,8 @@ SRC = os.environ.get(
 sys.path.insert(0, SRC)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import arrowlane  # noqa: E402
-from canonical import column_crc32  # noqa: E402
+import arrowlane
+from canonical import column_crc32
 
 LANES = ("json", "ipc", "ipc-zstd")
 
