@@ -77,9 +77,12 @@ fi
 if command -v shellcheck >/dev/null 2>&1; then
     sh=()
     if [ "$staged" -eq 1 ]; then
-        for f in "${files[@]}"; do case "$f" in *.sh) sh+=("$f") ;; esac; done
+        for f in "${files[@]}"; do case "$f" in *.sh|.githooks/*) sh+=("$f") ;; esac; done
     else
         while IFS= read -r f; do sh+=("$f"); done < <(git ls-files '*.sh')
+        # The hooks in .githooks/ carry no .sh suffix, so git ls-files '*.sh'
+        # misses them. They are shell scripts and are linted like the rest.
+        while IFS= read -r f; do sh+=("$f"); done < <(git ls-files '.githooks/*')
     fi
     if [ "${#sh[@]}" -gt 0 ]; then
         shellcheck -x -S warning "${sh[@]}" || bad "shellcheck failed"

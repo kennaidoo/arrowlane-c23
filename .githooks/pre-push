@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Pre-push gate: the suite must be green before commits leave this machine.
+# Installed by: git config core.hooksPath .githooks
+#
+# `make clean` comes first for a measured reason. A previous `make coverage` run
+# leaves gcov-instrumented objects in build/, and a later plain build then fails
+# to link with "undefined reference to __gcov_init". That is a stale-artifact
+# failure, not a code failure, so the hook starts from a clean build.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! make clean >/dev/null 2>&1; then
+    echo "RESULT: FAIL pre-push reason=clean-failed"
+    exit 1
+fi
+
+if make test; then
+    echo "RESULT: PASS pre-push suite"
+    exit 0
+fi
+
+echo "RESULT: FAIL pre-push suite"
+exit 1
