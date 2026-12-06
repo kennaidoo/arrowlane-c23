@@ -45,6 +45,11 @@ clang_diff() {
             note "SKIP C formatting: no base commit to diff against"
             return 1
         fi
+        if [ "$(git rev-parse "$base")" = "$(git rev-parse HEAD)" ]; then
+            # The guard below cannot see anything when base is HEAD. Say so,
+            # so a green run is not mistaken for a checked one.
+            note "NOTE: formatting base equals HEAD, the C leg proves nothing"
+        fi
         out=$(git clang-format --diff "$base" 2>&1) || true
     fi
     case "$out" in
@@ -54,6 +59,7 @@ clang_diff() {
 }
 
 if command -v git-clang-format >/dev/null 2>&1 || [ -x /usr/bin/git-clang-format ]; then
+    note "C formatting tool: $(clang-format --version 2>/dev/null | head -1)"
     if clang_diff; then
         bad "C formatting: changed lines do not match .clang-format (run 'git clang-format')"
     fi

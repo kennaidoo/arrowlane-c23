@@ -110,8 +110,21 @@ uv tool install ruff
 uv tool install yamllint
 ```
 
-`shellcheck` and `git-clang-format` come from the distribution packages
-`shellcheck` and `clang-format`.
+`shellcheck` comes from the distribution package of the same name. Run
+`uv tool install shellcheck-py` or install the package, whichever your platform
+makes easier.
+
+`clang-format` and `git-clang-format` must be version `23.1.5`, the version that
+produced the committed formatting:
+
+```bash
+uv tool install clang-format==23.1.5
+```
+
+That puts both commands in `~/.local/bin`, which `scripts/lint.sh` already adds
+to `PATH`. CI pins the same version and fails the job when the resolved
+formatter is anything else, so a mismatch shows up as a red lint job rather
+than as a silent pass.
 
 `clang-tidy` is **advisory, not gating**. The current tree reports 183 findings,
 dominated by 119 `bugprone-signed-bitwise` inside the CRC and hex hot paths, and

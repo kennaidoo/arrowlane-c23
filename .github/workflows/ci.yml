@@ -31,10 +31,23 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends shellcheck clang-format
+          sudo apt-get install --yes --no-install-recommends shellcheck
           pip install --break-system-packages uv
+          # clang-format is pinned, not taken from apt. noble ships 18.0 and this
+          # tree is formatted with 23.1.5, so apt would give CI a different
+          # formatter than the one that produced the committed formatting.
+          pip install --break-system-packages clang-format==23.1.5
           uv tool install ruff==0.17.6
           uv tool install yamllint==1.38.0
+      - name: Assert the formatter version
+        run: |
+          # lint.sh prints SKIP when a tool is absent, so a failed install would
+          # leave this job green while checking nothing. This step makes a wrong
+          # or missing formatter a hard failure.
+          command -v clang-format
+          command -v git-clang-format
+          clang-format --version
+          clang-format --version | grep -q ' 23\.1\.5'
       - name: Resolve the formatting base
         id: base
         env:
