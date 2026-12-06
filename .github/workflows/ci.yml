@@ -68,6 +68,24 @@ jobs:
         run: make test
       - name: Perf gate unit tests
         run: python3 tests/test_perf_gate.py
+      # Placed before asan-test on purpose: asan-test depends on clean, so any
+      # step after it would run against sanitizer instrumented objects.
+      - name: Library, install rule and C++ header
+        run: |
+          make lib
+          test -f build/libaln.a
+          S="$RUNNER_TEMP/stage"
+          rm -rf "$S"
+          make install DESTDIR="$S" PREFIX=/usr
+          test -f "$S/usr/lib/libaln.a"
+          test -f "$S/usr/include/aln.h"
+          test -f "$S/usr/bin/aln"
+          test -f "$S/usr/lib/pkgconfig/arrowlane-c23.pc"
+          H="$RUNNER_TEMP/hdr.cpp"
+          printf '#include "aln.h"\n' > "$H"
+          printf 'int main(void) { struct aln_buf b{0}; (void)b; return 0; }\n' >> "$H"
+          g++ -std=c++23 -Iinclude -c "$RUNNER_TEMP/hdr.cpp" -o "$RUNNER_TEMP/hdr.o"
+          test -s "$RUNNER_TEMP/hdr.o"
       - name: Allocation failure injection
         run: make alloc-test
       - name: Deterministic fuzz
