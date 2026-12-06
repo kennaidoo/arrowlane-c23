@@ -85,7 +85,7 @@ def main() -> int:
                 continue
             try:
                 out_table = arrowlane.unpack(path.read_bytes())
-            except Exception as exc:  # noqa: BLE001 - report any decode failure
+            except Exception as exc:
                 failures.append(f"c->py {lane}: python could not read it: {exc}")
                 continue
             if out_table.num_rows != table.num_rows:

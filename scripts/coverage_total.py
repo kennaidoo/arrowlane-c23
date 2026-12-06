@@ -5,6 +5,7 @@ gcov prints one row per file, then a grand-total row with no File line before
 it. Summing every row counts the project twice, so read only rows that follow
 a File line, and only files under src/.
 """
+
 import re
 import sys
 

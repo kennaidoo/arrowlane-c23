@@ -1,0 +1,21 @@
+# Ruff configuration. The library is C, so this covers only the Python tooling:
+# the interop harnesses against pyarrow, the scripts and the perf gate test.
+line-length = 100
+target-version = "py310"
+# docs/ holds Markdown with Python blocks inside fenced examples. Ruff would
+# rewrite the code inside those fences, which is churn in a historical record,
+# not a lint fix.
+extend-exclude = ["docs"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "S", "RUF", "UP", "C4"]
+
+[lint.per-file-ignores]
+# The interop harnesses exist to run the built binary and compare it with
+# pyarrow. subprocess is the mechanism, not an untrusted input path, and the
+# one /tmp write is a debug dump of a failed mutation.
+"interop/*.py" = ["E402", "S603", "S108"]
+# A differential fuzz harness must survive a table the reference cannot encode,
+# and it needs a seeded non-cryptographic RNG to be reproducible. Catching a
+# broad exception there records a mismatch and moves to the next case.
+"interop/diff_fuzz.py" = ["S112", "BLE001", "S311"]

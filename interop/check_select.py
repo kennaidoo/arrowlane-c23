@@ -96,9 +96,7 @@ def cpp_decision(exe: Path, case: dict) -> dict:
         argv += ["--shm-ready"]
     result = subprocess.run(argv, capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        raise SystemExit(
-            f"error: {argv[1:]} exited {result.returncode}: {result.stderr.strip()}"
-        )
+        raise SystemExit(f"error: {argv[1:]} exited {result.returncode}: {result.stderr.strip()}")
     return json.loads(result.stdout)
 
 
@@ -115,7 +113,7 @@ def compare(case: dict, expected: dict, actual: dict) -> str | None:
         return f"predicted_ms: python {expected['predicted_ms']} != cpp {actual['predicted_ms']}"
     if len(expected["scores"]) != len(actual["scores"]):
         return f"scores length: python {len(expected['scores'])} != cpp {len(actual['scores'])}"
-    for left, right in zip(expected["scores"], actual["scores"]):
+    for left, right in zip(expected["scores"], actual["scores"], strict=True):
         if left[0] != right[0]:
             return f"score name: python {left[0]!r} != cpp {right[0]!r}"
         if not same_float(left[1], right[1]):
@@ -146,8 +144,7 @@ def main(argv: list[str] | None = None) -> int:
         ran += 1
 
     # The text form must match the reference format too, once.
-    case = {"rows": 200_000, "bytes": 13_380_000, "topology": "same_network",
-            "policy": "latency"}
+    case = {"rows": 200_000, "bytes": 13_380_000, "topology": "same_network", "policy": "latency"}
     decision = python_decision(case, model)
     reference = (
         f"lane={decision['lane']} reason={decision['reason']} "
@@ -155,8 +152,18 @@ def main(argv: list[str] | None = None) -> int:
         f"predicted_bytes={decision['predicted_bytes']}"
     )
     result = subprocess.run(
-        [str(exe), "select", "--rows", str(case["rows"]), "--bytes", str(case["bytes"]),
-         "--topology", case["topology"], "--policy", case["policy"]],
+        [
+            str(exe),
+            "select",
+            "--rows",
+            str(case["rows"]),
+            "--bytes",
+            str(case["bytes"]),
+            "--topology",
+            case["topology"],
+            "--policy",
+            case["policy"],
+        ],
         capture_output=True,
         text=True,
         check=False,

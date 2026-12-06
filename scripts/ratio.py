@@ -38,8 +38,7 @@ def main() -> int:
             else:
                 verdict = "REJECT"
             print(
-                f"{lane:9s} {phase:9s} median={median:.3f} "
-                f"range=[{low:.3f},{high:.3f}] {verdict}"
+                f"{lane:9s} {phase:9s} median={median:.3f} range=[{low:.3f},{high:.3f}] {verdict}"
             )
     return 1 if regressions else 0
 

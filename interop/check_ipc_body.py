@@ -68,8 +68,16 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         frame_path = Path(tmp) / "ipc.aln"
         subprocess.run(
-            [str(args.exe), "pack", "--lane", "ipc", "--rows", str(args.rows),
-             "--out", str(frame_path)],
+            [
+                str(args.exe),
+                "pack",
+                "--lane",
+                "ipc",
+                "--rows",
+                str(args.rows),
+                "--out",
+                str(frame_path),
+            ],
             check=True,
         )
         raw = subprocess.run(
@@ -86,7 +94,7 @@ def main() -> int:
         meta_start = at + 8
         if meta_len == 0:
             break
-        meta = raw[meta_start:meta_start + meta_len]
+        meta = raw[meta_start : meta_start + meta_len]
         root = u32(meta, 0)
         header_type = u8(meta, field(meta, root, 1))
         body_field = field(meta, root, 3)
@@ -94,7 +102,7 @@ def main() -> int:
         body_start = meta_start + meta_len
         if header_type == 3:
             batch = target(meta, root, 2)
-            body = raw[body_start:body_start + body_len]
+            body = raw[body_start : body_start + body_len]
         at = body_start + body_len
 
     if batch is None:
@@ -118,7 +126,7 @@ def main() -> int:
         p = buffers_pos + index * 16
         offset = i64(meta, p)
         length = i64(meta, p + 8)
-        actual = body[offset:offset + length]
+        actual = body[offset : offset + length]
         if actual == expected[index]:
             matches += 1
         else:

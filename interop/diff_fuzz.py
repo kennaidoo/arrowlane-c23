@@ -56,12 +56,14 @@ def random_table(rng: random.Random, rows: int) -> pa.Table:
             "score": pa.array([rng.uniform(-1e6, 1e6) for _ in range(rows)], type=pa.float64()),
             "ok": pa.array([rng.random() < 0.5 for _ in range(rows)], type=pa.bool_()),
             "day": pa.array(
-                [datetime.date(2024, 1, 1) + datetime.timedelta(days=rng.randrange(1000))
-                 for _ in range(rows)],
+                [
+                    datetime.date(2024, 1, 1) + datetime.timedelta(days=rng.randrange(1000))
+                    for _ in range(rows)
+                ],
                 type=pa.date32(),
             ),
             "amount": pa.array(
-                [Decimal(rng.randrange(-10**9, 10**9)).scaleb(-2) for _ in range(rows)],
+                [Decimal(rng.randrange(-(10**9), 10**9)).scaleb(-2) for _ in range(rows)],
                 type=pa.decimal128(11, 2),
             ),
             "ts": pa.array(
@@ -90,8 +92,9 @@ def main() -> int:
     parser.add_argument("--cases", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=20261125)
     parser.add_argument("--debug", action="store_true")
-    parser.add_argument("--save-dir", type=Path, default=None,
-                        help="write mismatching frames here for triage")
+    parser.add_argument(
+        "--save-dir", type=Path, default=None, help="write mismatching frames here for triage"
+    )
     args = parser.parse_args()
     rng = random.Random(args.seed)
     table_mismatches: list[str] = []
@@ -100,9 +103,14 @@ def main() -> int:
     tables = 0
     mutations = 0
 
-    def add_debug(case: int, detail: str, mutated: bytearray,
-                  result: subprocess.CompletedProcess, reference_error: str,
-                  bucket: list[str]) -> str:
+    def add_debug(
+        case: int,
+        detail: str,
+        mutated: bytearray,
+        result: subprocess.CompletedProcess,
+        reference_error: str,
+        bucket: list[str],
+    ) -> str:
         if args.debug and len(bucket) < 5:
             saved = Path(f"/tmp/diff-mutation-{case}.aln")
             saved.write_bytes(bytes(mutated))
@@ -142,7 +150,8 @@ def main() -> int:
             table_ok = True
             for index, name in enumerate(table.column_names):
                 if report["schema"][index]["crc32"] != column_crc32(table[name]):
-                    table_mismatches.append(f"case {case} lane {lane}: column {name} digest differs")
+                    detail = f"case {case} lane {lane}: column {name} digest differs"
+                    table_mismatches.append(detail)
                     table_ok = False
                     break
             if not table_ok:
@@ -159,7 +168,7 @@ def main() -> int:
             mutated = bytearray(wire)
             at = payload_start + rng.randrange(payload_len)
             mutated[at] ^= 1 << rng.randrange(8)
-            body = bytes(mutated[payload_start:payload_start + payload_len])
+            body = bytes(mutated[payload_start : payload_start + payload_len])
             struct.pack_into("<I", mutated, 32, zlib.crc32(body) & 0xFFFFFFFF)
             try:
                 reference_table = arrowlane.unpack(bytes(mutated))
@@ -215,9 +224,7 @@ def main() -> int:
                     try:
                         report_m = json.loads(result_m.stdout)
                     except json.JSONDecodeError:
-                        table_mismatches.append(
-                            f"mutation {case}: C exit 0 with no JSON report"
-                        )
+                        table_mismatches.append(f"mutation {case}: C exit 0 with no JSON report")
                     else:
                         if report_m["rows"] != reference_table.num_rows:
                             table_mismatches.append(f"mutation {case}: rows differ")

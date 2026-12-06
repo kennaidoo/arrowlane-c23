@@ -1,0 +1,16 @@
+# House style for arrowlane-c23. Derived from the existing sources, not from a
+# stock preset: 4 space indent, 100 column limit, attached braces, case labels
+# inside the switch block on one line where they fit.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ContinuationIndentWidth: 8
+ColumnLimit: 100
+IndentCaseLabels: false
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBraces: Attach
+PointerAlignment: Right
+IncludeBlocks: Preserve
+SortIncludes: false

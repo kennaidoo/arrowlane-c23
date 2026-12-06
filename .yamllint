@@ -1,0 +1,12 @@
+extends: default
+
+rules:
+  # GitHub Actions starts its files with `on:`, so a document-start marker is
+  # noise in a workflow.
+  document-start: disable
+  # The workflow needs one long run: block; 100 is the same limit as the C.
+  line-length:
+    max: 100
+  # `on:` is a key in a workflow, not the YAML 1.1 boolean.
+  truthy:
+    allowed-values: ["true", "false", "on"]

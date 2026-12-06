@@ -1,0 +1,4 @@
+# ShellCheck directives only. Severity is NOT an .shellcheckrc directive, so it
+# is pinned on the command line in scripts/lint.sh (-S warning). Verified:
+# writing "severity=" here yields SC1107 "This directive is unknown".
+external-sources=true
