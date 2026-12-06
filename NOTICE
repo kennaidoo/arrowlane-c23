@@ -8,8 +8,9 @@ Third-party and reused material
 -------------------------------
 
 arrowlane-cpp (Apache License 2.0)
-  Adapted files:
+  Copied files (unmodified):
     interop/canonical.py
+  Adapted files:
     interop/check_select.py
     interop/check_wire.py
   Copied fixture files:
