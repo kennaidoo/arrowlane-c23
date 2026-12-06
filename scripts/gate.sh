@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 make clean
 make
 make test
+python3 tests/test_perf_gate.py
 make fuzz-deterministic
 make asan-test
 make clean

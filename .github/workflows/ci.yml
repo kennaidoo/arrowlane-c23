@@ -47,6 +47,8 @@ jobs:
         run: make
       - name: Unit, property and deterministic fuzz tests
         run: make test
+      - name: Perf gate unit tests
+        run: python3 tests/test_perf_gate.py
       - name: Allocation failure injection
         run: make alloc-test
       - name: Deterministic fuzz
