@@ -21,7 +21,13 @@ static constexpr uint32_t ALN_CRC32_POLYNOMIAL = 0xEDB8'8320u;
 
 static_assert(ALN_PREFIX_BYTES == 38u, "the wire prefix is 38 bytes");
 static_assert(sizeof(uint64_t) == 8u, "the wire format assumes 8 byte integers");
+/* This language check is meaningful only in C. A C++ translation unit that
+ * includes this header must compile, because the wire format is shared with C++
+ * and Rust embedders. The other two asserts below are valid C++ and stay as they
+ * are. */
+#if !defined(__cplusplus)
 static_assert(__STDC_VERSION__ == 202311L, "build as ISO C23 with -std=c23");
+#endif
 
 enum aln_status : uint8_t {
     ALN_OK = 0,
