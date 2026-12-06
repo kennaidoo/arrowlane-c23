@@ -202,7 +202,6 @@ ALN_NODISCARD size_t aln_base64_encode(const unsigned char *input, size_t len, c
 ALN_NODISCARD size_t aln_base64_decode(const char *text, size_t len, unsigned char *out,
                                        size_t cap);
 ALN_NODISCARD size_t aln_format_double(char *out, size_t cap, double value);
-ALN_NODISCARD locale_t aln_c_locale(void);
 ALN_NODISCARD size_t aln_json_string(char *out, size_t cap, const char *text, size_t len);
 void aln_prefix_write(uint8_t *out, const struct aln_frame *frame);
 ALN_NODISCARD enum aln_status aln_prefix_read(const uint8_t *wire, size_t len,

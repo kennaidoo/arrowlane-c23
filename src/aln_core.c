@@ -1,4 +1,5 @@
 #include "aln.h"
+#include "aln_internal.h"
 
 #include <locale.h>
 #include <pthread.h>

@@ -16,6 +16,7 @@
  * halving the range: about five attempts, where counting upward can take seventeen.
  */
 #include "aln.h"
+#include "aln_internal.h"
 
 #include <math.h>
 #include <stdio.h>
