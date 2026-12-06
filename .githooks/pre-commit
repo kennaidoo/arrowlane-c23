@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Pre-commit gate. Installed by: git config core.hooksPath .githooks
+#
+# Fast rules only: formatting, lint and hygiene. The compiler, the test suite and
+# the sanitizers belong to `make gate` and to CI, not to every commit.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec bash scripts/lint.sh --staged
