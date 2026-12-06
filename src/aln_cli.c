@@ -361,6 +361,14 @@ static int unpack_command(int argc, char **argv) {
         fprintf(stderr, "error: %s\n", aln_status_text(ALN_ERR_IO));
         return 1;
     }
+    /* An empty or zero length wire has no frame to read. The status check below
+     * already rejects it, but the reader returns a header offset that is then
+     * added to wire.data, and a static analyzer cannot prove the pointer is
+     * valid on that path. Reject it explicitly, before any pointer arithmetic. */
+    if (wire.len == 0u) {
+        fprintf(stderr, "error: %s\n", aln_status_text(ALN_ERR_TRUNCATED));
+        return 1;
+    }
     struct aln_frame frame;
     size_t header_offset = 0;
     enum aln_status status = aln_frame_read(wire.data, wire.len, &frame, &header_offset);
