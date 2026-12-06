@@ -8,6 +8,14 @@ make test
 python3 tests/test_perf_gate.py
 make fuzz-deterministic
 make asan-test
+
+# The clang leg. gcc is the default compiler, so a construct only clang rejects
+# would ship unnoticed. It ends on a gcc build because `make` does not track the
+# compiler: leaving clang objects in build/ would generate docs/conformance.md
+# from a clang binary, which is a silent falsehood in a tracked artefact.
+make clean
+make CC=clang
+make CC=clang test
 make clean
 make
 
