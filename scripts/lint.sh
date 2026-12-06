@@ -34,11 +34,18 @@ bad() { fails+=("$*"); fail=1; }
 # git clang-format prints "no modified files to format" when there is nothing to
 # do, so only a real unified diff counts as a failure.
 clang_diff() {
-    local out
+    local out base
     if [ "$staged" -eq 1 ]; then
         out=$(git clang-format --diff --staged 2>&1) || true
     else
-        out=$(git clang-format --diff HEAD 2>&1) || true
+        # Not HEAD. In a fresh checkout the worktree equals HEAD, so diffing
+        # against HEAD reports nothing and the ratchet silently stops working.
+        base=$(bash scripts/lint_base.sh)
+        if [ "$base" = "SKIP" ]; then
+            note "SKIP C formatting: no base commit to diff against"
+            return 1
+        fi
+        out=$(git clang-format --diff "$base" 2>&1) || true
     fi
     case "$out" in
         *"diff --git"*) return 0 ;;

@@ -13,10 +13,15 @@ jobs:
     name: lint
     runs-on: ubuntu-24.04
     steps:
+      # fetch-depth: 0 is load-bearing. The formatting ratchet diffs the push
+      # base commit, and a shallow clone does not contain it. Without this the
+      # resolver prints SKIP and the ratchet silently becomes a no-op while the
+      # job still reports success.
       - name: Check out
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install tools
         run: |
           sudo apt-get update
@@ -24,7 +29,21 @@ jobs:
           pip install --break-system-packages uv
           uv tool install ruff==0.17.6
           uv tool install yamllint==1.38.0
+      - name: Resolve the formatting base
+        id: base
+        env:
+          # Event data goes through env, never inline in a run block.
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$PR_BASE" ]; then
+            echo "sha=$PR_BASE" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=$PUSH_BEFORE" >> "$GITHUB_OUTPUT"
+          fi
       - name: Run every lint rule
+        env:
+          LINT_BASE: ${{ steps.base.outputs.sha }}
         run: make lint
 
   build-test:
