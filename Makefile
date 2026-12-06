@@ -67,6 +67,16 @@ clean:
 conformance-check: all
 	@bash scripts/conformance_check.sh
 
+.PHONY: lint
+
+lint:
+	@bash scripts/lint.sh
+
+.PHONY: lint-staged
+
+lint-staged:
+	@bash scripts/lint.sh --staged
+
 .PHONY: coverage
 
 coverage:
