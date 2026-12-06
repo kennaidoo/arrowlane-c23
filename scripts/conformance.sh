@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Generate docs/conformance.md from executed checks. No check, no PASS.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 OUT="${1:-docs/conformance.md}"
 LOG="$(mktemp)"
