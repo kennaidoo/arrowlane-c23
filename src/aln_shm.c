@@ -13,7 +13,7 @@
 #include <unistd.h>
 
 static const char *shm_dir(void) {
-    const char *dir = getenv("ARROWLAND_SHM_DIR");
+    const char *dir = getenv("ARROWLANE_SHM_DIR");
     return (dir != nullptr && dir[0] != '\0') ? dir : "/dev/shm";
 }
 

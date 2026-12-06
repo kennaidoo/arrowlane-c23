@@ -4145,7 +4145,7 @@ ALN_NODISCARD size_t aln_shm_sweep(double ttl_seconds);
 The descriptor is fixed size so the two-process test can send it over a pipe
 without serialisation.
 
-1. Directory: `ARROWLAND_SHM_DIR` if set, else `/dev/shm`. Readiness requires one
+1. Directory: `ARROWLANE_SHM_DIR` if set, else `/dev/shm`. Readiness requires one
    of those to exist and accept a create, write and unlink probe.
 2. Name: `al-` plus 32 hex characters from `getrandom`. Create with
    `O_CREAT | O_EXCL | O_RDWR`, mode 0600.
