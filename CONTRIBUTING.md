@@ -56,14 +56,29 @@ so this check is meaningful on the recording host and skips elsewhere.
 
 ## Lint rules and the pre-commit hook
 
-Enable the hook once per clone:
+Enable the hooks once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-The hook runs `scripts/lint.sh --staged`, so it checks only the files you are
-committing. `make lint` runs the same rules over the whole tree.
+Two hooks run from that path:
+
+| Hook | Runs | Cost |
+|---|---|---|
+| `pre-commit` | `scripts/lint.sh --staged`, formatting and lint on the files you are committing | 0.07 s for one staged file |
+| `pre-push` | `make clean` then `make test`, so a red suite cannot leave the machine | 3.56 s |
+
+`make lint` over the whole tree costs 0.87 s. A full `make gate` is minutes and
+belongs in CI and in a deliberate local run, not in a hook.
+
+`pre-push` starts with `make clean` for a measured reason. A `make coverage` run
+leaves gcov instrumented objects in `build/`, and a later plain build then fails
+to link with `undefined reference to __gcov_init`. That is a stale artifact, not
+a code failure, so the hook always starts clean.
+
+The pre-commit hook runs `scripts/lint.sh --staged`, so it checks only the files
+you are committing. `make lint` runs the same rules over the whole tree.
 
 What the gate enforces:
 
