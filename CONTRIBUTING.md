@@ -19,6 +19,8 @@ make alloc-test    # allocation failure injection
 make lint          # every lint and hygiene rule
 make gate          # the full proof, see below
 make coverage      # gcov meter with a 70 percent floor
+make lib           # static archive build/libaln.a
+make install       # stage headers, archive, binary and pkg-config
 ```
 
 `make gate` runs a clean build, the unit tests, AddressSanitizer and
