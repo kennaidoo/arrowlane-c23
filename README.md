@@ -86,6 +86,12 @@ builder emits 496 bytes; the pyarrow golden is 480 bytes. `check_schema.py`
 compares the decoded schema, and pyarrow reads the C message. The difference is
 the flatbuffer layout, not the schema fields.
 
+Two version strings appear in this project and they mean different things.
+`aln --version` prints `arrowlane-c23 0.1.0`, which is the version of this CLI.
+The wire header carries `arrowlane/0.4.0` as its producer string, which names the
+format version the writer targets, not this implementation. They are allowed to
+differ and no check compares them.
+
 ## Layout
 
 - `include/aln.h`: the public header.
